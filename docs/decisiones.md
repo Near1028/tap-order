@@ -1,0 +1,149 @@
+# Tap Order — Decisiones del proyecto
+
+Última actualización: 2026-12-16
+
+## Qué es
+
+App web (PWA) para que el cliente de un bar, restaurante o discoteca pida su comida o bebida escaneando un QR, sin mesero y sin hacer cola, y luego recoja el pedido en la barra.
+
+- **País:** Guatemala (moneda GTQ)
+- **Modelo:** plataforma para **varios locales** (multi-local / multi-tenant)
+- **Repositorio:** `tap-order` (GitHub)
+
+## Partes del sistema
+
+1. **Vista del cliente:** menú, carrito, pago, estado del pedido.
+2. **Vista de barra/cocina:** pedidos en tiempo real; marcar "preparando" y "listo".
+3. **Panel del dueño del local:** menú, precios, stock, reportes.
+4. **Panel de super admin:** dar de alta locales y cobrarles la suscripción.
+
+## Stack acordado
+
+| Capa | Tecnología |
+|---|---|
+| Framework full-stack | **Next.js + TypeScript** |
+| Diseño | **Tailwind CSS + shadcn/ui** (Mantine opcional más adelante para el panel admin) |
+| Base de datos | **PostgreSQL en Supabase** (SQL, servicio externo, región US East) |
+| Tablas | Se crean desde el **panel visual de Supabase**, no en el código |
+| Conexión app ↔ base | Cliente de Supabase + tipos de TypeScript generados (`supabase gen types`) |
+| Login y roles | Supabase Auth |
+| Tiempo real | Supabase Realtime |
+| Aislamiento entre locales | Reglas de seguridad por fila (RLS) con `venue_id` |
+| Archivos | Supabase Storage |
+| Pagos | **Recurrente**. Alternativas: pasarela de BAC, BAM o NeoNet. Además, opción "pagar en barra". |
+| Formato | PWA (sin instalar nada; se entra por QR) |
+| Hosting | Vercel (app) + Supabase Cloud (base) |
+
+### Descartado y por qué
+
+- **Drizzle / ORM:** se quiere diseñar la base desde el panel, no en código.
+- **NoSQL (MongoDB, Firebase):** los datos son relacionales, con transacciones, reportes y dinero.
+- **Stripe:** no opera de forma nativa en Guatemala.
+- **Elysia, Hono, Laravel, Phoenix:** buenas opciones, pero Supabase ya resuelve login, tiempo real y aislamiento entre locales. Elysia queda como opción para una API separada en el futuro.
+- **styled-components, MUI, Bootstrap:** pesados, en declive o con problemas con Next.js moderno.
+
+### Paquetes instalados (2026-12-16)
+
+| Paquete | Versión | Para qué |
+|---|---|---|
+| next | 16.5.2 | Framework (App Router, carpeta `src/`, Turbopack) |
+| react / react-dom | 19.3.1 | UI |
+| typescript | 5 | Tipos |
+| tailwindcss | 4.3.3 | Estilos |
+| shadcn (estilo `base-nova`, sobre Base UI) | 4.24.1 | Componentes en `src/components/ui` |
+| cn | 0.5.2 | Unir clases (reemplaza clsx + tailwind-merge; oficial de shadcn) |
+| lucide-react | 1.93 | Íconos |
+| @supabase/supabase-js | 2.120 | Cliente de Supabase |
+| @supabase/ssr | 0.12 | Sesión de login en Next.js |
+| supabase (CLI, dev) | 3.6.0 | `supabase gen types` |
+| zod | 4.6 | Validación |
+| react-hook-form + @hookform/resolvers | 7.93 / 7.0 | Formularios |
+| qrcode.react | 4.2 | QR del local |
+
+- **PWA:** se usa el `manifest` nativo de Next.js (`app/manifest.ts`). Si más adelante se quiere que funcione sin internet, se agrega Serwist.
+- **Zona horaria:** `Intl.DateTimeFormat` con `America/Guatemala`, sin librería extra.
+- **Gestor de paquetes:** npm.
+
+## Reglas de base de datos
+
+1. Todas las tablas llevan `venue_id`, con índice y RLS.
+2. Dinero en centavos (`integer`) o en `numeric`; nunca en `float`.
+3. Fechas en `timestamptz` (UTC); se muestran en hora de Guatemala (UTC-6).
+4. Identificadores UUID.
+5. Historial de estados del pedido con la hora de cada cambio.
+6. El pedido guarda una copia del nombre y precio del producto.
+7. Tres ambientes: desarrollo, pruebas y producción.
+8. Backups activados. Exportar el esquema periódicamente.
+9. Usar connection pooling (Supavisor) por Vercel.
+10. Credenciales solo en variables de entorno.
+
+## Repositorio
+
+- **Hash algorithm:** SHA-1 (por compatibilidad con Vercel y otras herramientas).
+- **Licencia:** al ser un producto comercial, repositorio **privado** y licencia **propietaria** (todos los derechos reservados). No usar MIT ni Apache si el repositorio es público.
+
+## MVP (definido el 2026-12-16)
+
+**Objetivo:** que un cliente pida desde el celular y recoja en la barra sin problemas.
+
+**Flujo principal:** escanear QR → ver menú → carrito → enviar pedido → la barra lo recibe en tiempo real → lo prepara → el cliente ve "listo" en su celular → recoge con su número de pedido.
+
+### Entra
+
+**Cliente** (sin crear cuenta)
+- Menú por categorías, con foto, descripción y precio en GTQ.
+- Carrito con cantidades y una nota de texto libre por producto (ej. "sin hielo").
+- El cliente escribe su nombre y recibe un número de pedido corto (ej. #A23).
+- Estado del pedido en tiempo real: recibido → preparando → listo, con vibración o sonido cuando está listo.
+- **Pago: solo "pagar en barra".**
+
+**Barra / cocina**
+- Lista de pedidos en tiempo real, con sonido de alerta cuando entra uno nuevo.
+- Cambiar estado: preparando → listo → entregado; también cancelar.
+- Marcar el pedido como pagado o no pagado.
+
+**Dueño del local**
+- Crear, editar y borrar categorías y productos (precio y foto).
+- Interruptor "disponible / agotado" por producto (sin stock con cantidades).
+- Generar e imprimir el QR del local.
+- Reporte simple de ventas y pedidos del día.
+- Login para el dueño y para el personal de barra.
+
+**Base técnica**
+- Multi-local desde el primer día (`venue_id` + RLS), aunque al inicio haya un solo local.
+
+### Fuera del MVP (después)
+- Pagos en línea con Recurrente (justo después del piloto).
+- Panel de super admin: al inicio los locales se dan de alta a mano en Supabase y la suscripción se cobra por fuera.
+- Stock con cantidades, modificadores (tamaños, extras con precio) y combos.
+- FEL, propinas y promociones.
+- WhatsApp o SMS, cuentas de cliente e historial de pedidos.
+- Pedidos a la mesa (en el MVP solo se recoge en la barra).
+- Reportes avanzados, varios idiomas y app nativa.
+
+### Criterios de éxito del piloto
+- Los pedidos llegan a la barra en menos de 2 segundos.
+- El local procesa pedidos reales durante 2 a 4 semanas sin volver al papel.
+- Un cliente nuevo hace su pedido en menos de 1 minuto.
+
+### Por decidir
+- Local piloto (bar, restaurante o discoteca).
+
+## Pendiente / para más adelante
+
+- Decidir si el dinero va directo a cada local o pasa por la plataforma (consultar con contador).
+- Facturación electrónica FEL (SAT) con un certificador autorizado.
+- Notificaciones por WhatsApp o SMS (Twilio).
+- Redis para caché si crece el tráfico.
+- App nativa (React Native + Expo) si hace falta.
+
+## Hoja de ruta
+
+1. ✅ Stack definido
+2. ✅ MVP definido
+3. ⏭️ **Diseñar la base de datos (tablas en Supabase)** ← siguiente paso
+4. Diseñar las pantallas (cliente, barra, admin)
+5. 🟡 Montar el proyecto: Next.js, shadcn y Supabase ya instalados (2026-12-16); faltan login y multi-local
+6. Flujo principal: pedido → barra en tiempo real → recoger
+7. Prueba piloto en un local real (pago en barra)
+8. Integrar pagos en línea (Recurrente)
