@@ -1,8 +1,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight, MapPin, QrCode, Store } from "lucide-react";
+import { ArrowRight, MapPin, Store } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
+import { BackButton } from "@/components/tap/back-button";
+import { LoginButton } from "@/components/tap/login-button";
+import { Logo } from "@/components/tap/logo";
 import { BottomAction, MobileShell } from "@/components/tap/mobile-shell";
 import { StatusBadge } from "@/components/tap/status-badge";
 import { getVenue } from "@/lib/mock-data";
@@ -42,10 +45,13 @@ async function Welcome({
         ) : (
           <div
             aria-hidden
-            className="size-full bg-[radial-gradient(ellipse_at_20%_10%,rgba(255,176,77,0.55)_0%,transparent_35%),radial-gradient(ellipse_at_80%_25%,rgba(240,130,40,0.45)_0%,transparent_40%),radial-gradient(ellipse_at_50%_60%,rgba(120,60,20,0.8)_0%,transparent_65%),linear-gradient(180deg,#2a1708_0%,#140c06_100%)]"
+            className="bg-hero-placeholder size-full"
           />
         )}
         <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-background" />
+        {/* Regresar a la lista de locales */}
+        <BackButton href="/" floating className="absolute top-3 left-4" />
+        <LoginButton floating className="absolute top-3.5 right-4" />
       </div>
 
       <main className="relative -mt-24 flex flex-1 flex-col px-4">
@@ -67,7 +73,7 @@ async function Welcome({
         </p>
 
         <section className="mt-5 rounded-2xl border border-border bg-card p-4">
-          {venue.isOpen && <StatusBadge kind="abierto" />}
+          <StatusBadge kind={venue.isOpen ? "abierto" : "cerrado"} />
           <h2 className="mt-3 text-sm font-semibold">
             Recoge tu pedido en la barra
           </h2>
@@ -76,10 +82,10 @@ async function Welcome({
           </p>
         </section>
 
-        <p className="mt-4 flex items-center gap-1.5 text-xs text-muted-foreground">
-          <QrCode className="size-3.5" />
-          Tap Order
-        </p>
+        <div className="mt-5 flex items-center gap-2 text-xs text-muted-foreground">
+          <span>Pedidos con</span>
+          <Logo className="h-5" />
+        </div>
       </main>
 
       <BottomAction>

@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CreditCard, Receipt } from "lucide-react";
+import { ArrowRight, CreditCard, Store } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { BottomAction, MobileShell } from "@/components/tap/mobile-shell";
 import { ProductThumb } from "@/components/tap/product-thumb";
 import { QuantityStepper } from "@/components/tap/quantity-stepper";
+import { LoginButton } from "@/components/tap/login-button";
 import { HeaderPill, ScreenHeader } from "@/components/tap/screen-header";
 import { resolveCart, useCart } from "@/hooks/use-cart";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -53,9 +54,12 @@ export function CartView({
         title="Tu carrito"
         backHref={menuHref}
         right={
-          <HeaderPill icon={Receipt}>
-            {venue.tableLabel ?? venue.name}
-          </HeaderPill>
+          <>
+            <HeaderPill icon={Store} href={`/${venue.slug}`}>
+              {venue.name}
+            </HeaderPill>
+            <LoginButton />
+          </>
         }
       />
 

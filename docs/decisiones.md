@@ -131,12 +131,17 @@ App web (PWA) para que el cliente de un bar, restaurante o discoteca pida su com
 
 ## Frontend del cliente (2026-12-16)
 
+- Inicio `/`: lista de bares y discotecas (para quien entra sin QR), con filtro Todos / Bares / Discotecas. 7 locales de ejemplo con nombres inventados; por ahora todos comparten el mismo menú.
 - Rutas: `/[venue]` bienvenida, `/[venue]/menu`, `/[venue]/carrito`, `/[venue]/pedido` (el slug del local va en la URL del QR, ej. `/el-patio`).
 - Datos de ejemplo en `src/lib/mock-data.ts`; se reemplazarán por consultas a Supabase sin cambiar las páginas.
 - Carrito y pedido activo se guardan en `localStorage` del celular.
 - El avance del estado del pedido está **simulado por tiempo** (10 s → preparando, 20 s → listo) hasta tener la vista de barra y Supabase Realtime.
-- Tema oscuro único, tipografía Inter, acento ámbar `#f0a93e`.
-- Por definir: el diseño muestra "Mesa 08" en el carrito, pero el MVP es solo recogida en barra; tampoco incluye nombre del cliente ni nota por producto (sí están en el MVP).
+- Tema oscuro único, tipografía Inter.
+- **Marca visible: Traguix** (2026-12-17). El proyecto y el repositorio siguen llamándose `tap-order`. Paleta tomada del logo: fondo `#08060c`, morado principal `#9e52f6` (botones, precios, selección), degradado de acento coral `#eb4d69` → ámbar `#f19d45`; el verde queda solo para estados ("Abierto", "Listo"). Logo y favicon/íconos PWA en `public/brand/` y `src/app/` (icon.png, apple-icon.png, favicon.ico).
+- Se quitó la referencia a mesa ("Mesa 08") del carrito: el MVP es solo recogida en barra (2026-12-17).
+- La categoría "Para picar" se llama "Comida".
+- Página `/cuenta` (2026-12-17): iniciar sesión y crear cuenta del cliente, solo frontend (valida con zod + react-hook-form, no guarda nada). Se entra desde "Ingresar" en la lista de locales. Pedir sin cuenta sigue siendo posible. **Cambia el alcance:** las cuentas de cliente estaban fuera del MVP; el usuario dará más contexto de la idea antes de conectarlo a Supabase Auth.
+- Pendiente: el diseño no incluye nombre del cliente ni nota por producto (sí están en el MVP).
 
 ## Pendiente / para más adelante
 

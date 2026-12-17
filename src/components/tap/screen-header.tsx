@@ -1,41 +1,76 @@
 import Link from "next/link";
-import { ArrowLeft, Store } from "lucide-react";
+import { Store } from "lucide-react";
+import { BackButton } from "./back-button";
 import { cn } from "@/lib/utils";
 
-/** Etiqueta pequeña de la derecha del encabezado ("En barra", "Mesa 08"...). */
+/**
+ * Etiqueta pequeña de la derecha del encabezado ("En barra", "El Patio"...).
+ * Con `href` se vuelve un enlace (ej. el nombre del local lleva a su bienvenida).
+ */
 export function HeaderPill({
   icon: Icon,
+  href,
   children,
 }: {
   icon: React.ComponentType<{ className?: string }>;
+  href?: string;
   children: React.ReactNode;
 }) {
-  return (
-    <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-foreground">
-      <Icon className="size-3.5 text-muted-foreground" />
-      {children}
-    </span>
+  const className = cn(
+    "inline-flex h-8 max-w-32 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-foreground",
+    href && "transition-colors hover:bg-accent"
+  );
+  const content = (
+    <>
+      <Icon className="size-3.5 shrink-0 text-muted-foreground" />
+      <span className="truncate">{children}</span>
+    </>
+  );
+
+  return href ? (
+    <Link href={href} className={className}>
+      {content}
+    </Link>
+  ) : (
+    <span className={className}>{content}</span>
   );
 }
 
 /**
  * Encabezado de las pantallas.
- * - Con `backHref`: flecha para volver (carrito, pedido).
- * - Sin `backHref`: ícono del local (menú).
+ * - Con `backHref` (o `back`): flecha para volver.
+ * - Sin ninguno: ícono del local.
+ * - Con `titleHref`: el título es un enlace.
  */
 export function ScreenHeader({
   title,
+  titleHref,
   subtitle,
   backHref,
+  back,
   right,
   className,
 }: {
   title: string;
+  titleHref?: string;
   subtitle?: string;
   backHref?: string;
+  /** Botón de regreso personalizado (reemplaza a backHref). */
+  back?: React.ReactNode;
   right?: React.ReactNode;
   className?: string;
 }) {
+  const text = (
+    <>
+      <p className="truncate text-[15px] font-semibold leading-tight">
+        {title}
+      </p>
+      {subtitle && (
+        <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
+      )}
+    </>
+  );
+
   return (
     <header
       className={cn(
@@ -43,28 +78,27 @@ export function ScreenHeader({
         className
       )}
     >
-      {backHref ? (
+      {back ??
+        (backHref ? (
+          <BackButton href={backHref} />
+        ) : (
+          <span className="flex size-9 items-center justify-center rounded-lg border border-border bg-card">
+            <Store className="size-4" />
+          </span>
+        ))}
+
+      {titleHref ? (
         <Link
-          href={backHref}
-          aria-label="Volver"
-          className="flex size-9 items-center justify-center rounded-lg border border-border bg-card transition-colors hover:bg-accent"
+          href={titleHref}
+          className="min-w-0 flex-1 transition-opacity hover:opacity-80"
         >
-          <ArrowLeft className="size-4" />
+          {text}
         </Link>
       ) : (
-        <span className="flex size-9 items-center justify-center rounded-lg border border-border bg-card">
-          <Store className="size-4" />
-        </span>
+        <div className="min-w-0 flex-1">{text}</div>
       )}
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-[15px] font-semibold leading-tight">
-          {title}
-        </p>
-        {subtitle && (
-          <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
-        )}
-      </div>
-      {right}
+
+      {right && <div className="flex shrink-0 items-center gap-2">{right}</div>}
     </header>
   );
 }

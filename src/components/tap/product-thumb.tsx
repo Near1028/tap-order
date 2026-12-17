@@ -33,7 +33,7 @@ export function ProductThumb({
   return (
     <div
       className={cn(
-        "relative shrink-0 overflow-hidden bg-[radial-gradient(circle_at_30%_25%,#7a4a17_0%,#2a1a0c_55%,#151518_100%)]",
+        "bg-thumb-purple relative shrink-0 overflow-hidden",
         box,
         dimmed && "opacity-50 grayscale"
       )}

@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { ArrowRight, Receipt } from "lucide-react";
+import { ArrowRight, Store } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { BottomAction, MobileShell } from "@/components/tap/mobile-shell";
 import { OrderSteps } from "@/components/tap/order-steps";
+import { LoginButton } from "@/components/tap/login-button";
 import { HeaderPill, ScreenHeader } from "@/components/tap/screen-header";
 import { StatusBadge } from "@/components/tap/status-badge";
 import { useHydrated } from "@/hooks/use-hydrated";
@@ -48,7 +49,14 @@ export function OrderView({ venue }: { venue: Venue }) {
     <ScreenHeader
       title="Tu pedido"
       backHref={menuHref}
-      right={<HeaderPill icon={Receipt}>{venue.name}</HeaderPill>}
+      right={
+        <>
+          <HeaderPill icon={Store} href={`/${venue.slug}`}>
+              {venue.name}
+            </HeaderPill>
+          <LoginButton />
+        </>
+      }
     />
   );
 

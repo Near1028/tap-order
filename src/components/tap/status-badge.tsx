@@ -1,10 +1,11 @@
 import { Check, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type BadgeKind = "abierto" | "por_pagar" | "preparando" | "listo";
+export type BadgeKind = "abierto" | "cerrado" | "por_pagar" | "preparando" | "listo";
 
 const styles: Record<BadgeKind, string> = {
   abierto: "bg-success-muted text-success",
+  cerrado: "bg-secondary text-muted-foreground",
   por_pagar: "bg-secondary text-foreground",
   preparando: "bg-secondary text-foreground",
   listo: "bg-success-muted text-success",
@@ -12,6 +13,7 @@ const styles: Record<BadgeKind, string> = {
 
 const labels: Record<BadgeKind, string> = {
   abierto: "Abierto",
+  cerrado: "Cerrado",
   por_pagar: "Por pagar",
   preparando: "En preparación",
   listo: "Listo",
@@ -33,7 +35,7 @@ export function StatusBadge({
         className
       )}
     >
-      {kind === "abierto" && (
+      {(kind === "abierto" || kind === "cerrado") && (
         <span className="size-1.5 rounded-full bg-current" />
       )}
       {(kind === "por_pagar" || kind === "preparando") && (

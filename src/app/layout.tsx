@@ -9,13 +9,13 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Tap Order",
+  title: "Traguix",
   description: "Pedí desde tu celular y recogé en la barra.",
-  applicationName: "Tap Order",
+  applicationName: "Traguix",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0b0e",
+  themeColor: "#08060c",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover", // usa toda la pantalla en iPhone (con safe-area)

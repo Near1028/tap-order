@@ -1,7 +1,8 @@
-import { redirect } from "next/navigation";
+import { getVenues } from "@/lib/mock-data";
+import { VenueList } from "./venue-list";
 
-// En producción el cliente entra por el QR del local (ej. /el-patio).
-// Mientras tanto, la raíz lleva al local de ejemplo.
+// Inicio: para quien entra sin escanear un QR. Muestra los bares y
+// discotecas disponibles (por ahora, datos de ejemplo).
 export default function Home() {
-  redirect("/el-patio");
+  return <VenueList venues={getVenues()} />;
 }
