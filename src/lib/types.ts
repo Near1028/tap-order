@@ -5,17 +5,18 @@
 /** Dinero siempre en centavos (entero). Q25.00 = 2500. */
 export type Cents = number;
 
+export type VenueType = "bar" | "discoteca";
+
 export type Venue = {
   id: string;
   slug: string; // aparece en la URL: /el-patio
   name: string;
-  kind: string; // "Bar & Cocina"
+  type: VenueType; // para filtrar la lista de locales
+  kind: string; // texto que se muestra: "Bar & Cocina"
   address: string;
   isOpen: boolean;
   /** Foto de portada opcional (ej. "/locales/el-patio.jpg" dentro de /public). */
   coverUrl?: string;
-  /** Etiqueta que muestra el carrito (viene del QR de la mesa). */
-  tableLabel?: string;
 };
 
 export type Category = {

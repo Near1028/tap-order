@@ -129,6 +129,20 @@ App web (PWA) para que el cliente de un bar, restaurante o discoteca pida su com
 ### Por decidir
 - Local piloto (bar, restaurante o discoteca).
 
+## Frontend del cliente (2026-12-16)
+
+- Inicio `/`: lista de bares y discotecas (para quien entra sin QR), con filtro Todos / Bares / Discotecas. 7 locales de ejemplo con nombres inventados; por ahora todos comparten el mismo menú.
+- Rutas: `/[venue]` bienvenida, `/[venue]/menu`, `/[venue]/carrito`, `/[venue]/pedido` (el slug del local va en la URL del QR, ej. `/el-patio`).
+- Datos de ejemplo en `src/lib/mock-data.ts`; se reemplazarán por consultas a Supabase sin cambiar las páginas.
+- Carrito y pedido activo se guardan en `localStorage` del celular.
+- El avance del estado del pedido está **simulado por tiempo** (10 s → preparando, 20 s → listo) hasta tener la vista de barra y Supabase Realtime.
+- Tema oscuro único, tipografía Inter.
+- **Marca visible: Traguix** (2026-12-17). El proyecto y el repositorio siguen llamándose `tap-order`. Paleta tomada del logo: fondo `#08060c`, morado principal `#9e52f6` (botones, precios, selección), degradado de acento coral `#eb4d69` → ámbar `#f19d45`; el verde queda solo para estados ("Abierto", "Listo"). Logo y favicon/íconos PWA en `public/brand/` y `src/app/` (icon.png, apple-icon.png, favicon.ico).
+- Se quitó la referencia a mesa ("Mesa 08") del carrito: el MVP es solo recogida en barra (2026-12-17).
+- La categoría "Para picar" se llama "Comida".
+- Página `/cuenta` (2026-12-17): iniciar sesión y crear cuenta del cliente, solo frontend (valida con zod + react-hook-form, no guarda nada). Se entra desde "Ingresar" en la lista de locales. Pedir sin cuenta sigue siendo posible. **Cambia el alcance:** las cuentas de cliente estaban fuera del MVP; el usuario dará más contexto de la idea antes de conectarlo a Supabase Auth.
+- Pendiente: el diseño no incluye nombre del cliente ni nota por producto (sí están en el MVP).
+
 ## Pendiente / para más adelante
 
 - Decidir si el dinero va directo a cada local o pasa por la plataforma (consultar con contador).
@@ -142,7 +156,7 @@ App web (PWA) para que el cliente de un bar, restaurante o discoteca pida su com
 1. ✅ Stack definido
 2. ✅ MVP definido
 3. ⏭️ **Diseñar la base de datos (tablas en Supabase)** ← siguiente paso
-4. Diseñar las pantallas (cliente, barra, admin)
+4. 🟡 Diseñar las pantallas: vista del cliente diseñada en Figma (archivo "Tap-order") e implementada en el frontend con datos de ejemplo (2026-12-16); faltan barra y admin
 5. 🟡 Montar el proyecto: Next.js, shadcn y Supabase ya instalados (2026-12-16); faltan login y multi-local
 6. Flujo principal: pedido → barra en tiempo real → recoger
 7. Prueba piloto en un local real (pago en barra)

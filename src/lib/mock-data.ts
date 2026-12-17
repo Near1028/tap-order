@@ -4,15 +4,70 @@
 
 import type { Category, Product, Venue } from "./types";
 
+// Locales de ejemplo (nombres inventados).
 const venues: Venue[] = [
   {
     id: "venue-el-patio",
     slug: "el-patio",
     name: "El Patio",
+    type: "bar",
     kind: "Bar & Cocina",
     address: "Zona 4, Ciudad de Guatemala",
     isOpen: true,
-    tableLabel: "Mesa 08",
+  },
+  {
+    id: "venue-neon",
+    slug: "neon-club",
+    name: "Neón Club",
+    type: "discoteca",
+    kind: "Discoteca",
+    address: "Zona Viva, Zona 10",
+    isOpen: true,
+  },
+  {
+    id: "venue-la-terraza",
+    slug: "la-terraza",
+    name: "La Terraza 10",
+    type: "bar",
+    kind: "Rooftop bar",
+    address: "Zona 10, Ciudad de Guatemala",
+    isOpen: true,
+  },
+  {
+    id: "venue-la-esquina",
+    slug: "cerveceria-la-esquina",
+    name: "Cervecería La Esquina",
+    type: "bar",
+    kind: "Bar de cervezas",
+    address: "Cayalá, Zona 16",
+    isOpen: true,
+  },
+  {
+    id: "venue-boveda",
+    slug: "boveda",
+    name: "Bóveda",
+    type: "discoteca",
+    kind: "Discoteca",
+    address: "Centro Histórico, Zona 1",
+    isOpen: false,
+  },
+  {
+    id: "venue-luna",
+    slug: "mezcaleria-luna",
+    name: "Mezcalería Luna",
+    type: "bar",
+    kind: "Bar & Mezcal",
+    address: "Antigua Guatemala",
+    isOpen: true,
+  },
+  {
+    id: "venue-pulso",
+    slug: "pulso",
+    name: "Pulso",
+    type: "discoteca",
+    kind: "Discoteca",
+    address: "Zona 14, Ciudad de Guatemala",
+    isOpen: false,
   },
 ];
 
@@ -20,13 +75,14 @@ const categories: Category[] = [
   { id: "cervezas", name: "Cervezas" },
   { id: "cocteles", name: "Cócteles" },
   { id: "shots", name: "Shots" },
-  { id: "para-picar", name: "Para picar" },
+  { id: "comida", name: "Comida" },
 ];
 
-const products: Product[] = [
+// Menú de ejemplo. Por ahora TODOS los locales comparten este mismo menú;
+// con Supabase cada local tendrá el suyo (filtrado por venue_id).
+const products: Omit<Product, "venueId">[] = [
   {
     id: "gallo-355",
-    venueId: "venue-el-patio",
     categoryId: "cervezas",
     name: "Gallo 355 ml",
     description: "Lager guatemalteca. Ligera y bien fría.",
@@ -36,7 +92,6 @@ const products: Product[] = [
   },
   {
     id: "michelada",
-    venueId: "venue-el-patio",
     categoryId: "cervezas",
     name: "Michelada clásica",
     description: "Cerveza con limón, sal y un toque picante.",
@@ -46,7 +101,6 @@ const products: Product[] = [
   },
   {
     id: "mojito-maracuya",
-    venueId: "venue-el-patio",
     categoryId: "cocteles",
     name: "Mojito de maracuyá",
     description: "Ron, maracuyá y hierbabuena fresca.",
@@ -56,8 +110,7 @@ const products: Product[] = [
   },
   {
     id: "nachos",
-    venueId: "venue-el-patio",
-    categoryId: "para-picar",
+    categoryId: "comida",
     name: "Nachos con chirmol y guacamol",
     description: "Totopos, chirmol fresco y guacamol de la casa.",
     price: 4500,
@@ -66,7 +119,6 @@ const products: Product[] = [
   },
   {
     id: "moza-355",
-    venueId: "venue-el-patio",
     categoryId: "cervezas",
     name: "Moza 355 ml",
     description: "Cerveza oscura, suave y con notas tostadas.",
@@ -76,7 +128,6 @@ const products: Product[] = [
   },
   {
     id: "cuba-libre",
-    venueId: "venue-el-patio",
     categoryId: "cocteles",
     name: "Cuba libre",
     description: "Ron añejo, cola y limón.",
@@ -86,7 +137,6 @@ const products: Product[] = [
   },
   {
     id: "shot-quetzalteca",
-    venueId: "venue-el-patio",
     categoryId: "shots",
     name: "Shot de Quetzalteca",
     description: "Clásico guatemalteco, servido bien frío.",
@@ -96,7 +146,6 @@ const products: Product[] = [
   },
   {
     id: "shot-tequila",
-    venueId: "venue-el-patio",
     categoryId: "shots",
     name: "Shot de tequila",
     description: "Con limón y sal.",
@@ -106,8 +155,7 @@ const products: Product[] = [
   },
   {
     id: "alitas",
-    venueId: "venue-el-patio",
-    categoryId: "para-picar",
+    categoryId: "comida",
     name: "Alitas BBQ",
     description: "8 alitas con salsa BBQ y aderezo ranch.",
     price: 6500,
@@ -115,6 +163,10 @@ const products: Product[] = [
     icon: "food",
   },
 ];
+
+export function getVenues(): Venue[] {
+  return venues;
+}
 
 export function getVenueSlugs(): string[] {
   return venues.map((v) => v.slug);
@@ -130,6 +182,6 @@ export function getMenu(venueId: string): {
 } {
   return {
     categories,
-    products: products.filter((p) => p.venueId === venueId),
+    products: products.map((p) => ({ ...p, venueId })),
   };
 }
