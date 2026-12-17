@@ -129,6 +129,15 @@ App web (PWA) para que el cliente de un bar, restaurante o discoteca pida su com
 ### Por decidir
 - Local piloto (bar, restaurante o discoteca).
 
+## Frontend del cliente (2026-12-16)
+
+- Rutas: `/[venue]` bienvenida, `/[venue]/menu`, `/[venue]/carrito`, `/[venue]/pedido` (el slug del local va en la URL del QR, ej. `/el-patio`).
+- Datos de ejemplo en `src/lib/mock-data.ts`; se reemplazarán por consultas a Supabase sin cambiar las páginas.
+- Carrito y pedido activo se guardan en `localStorage` del celular.
+- El avance del estado del pedido está **simulado por tiempo** (10 s → preparando, 20 s → listo) hasta tener la vista de barra y Supabase Realtime.
+- Tema oscuro único, tipografía Inter, acento ámbar `#f0a93e`.
+- Por definir: el diseño muestra "Mesa 08" en el carrito, pero el MVP es solo recogida en barra; tampoco incluye nombre del cliente ni nota por producto (sí están en el MVP).
+
 ## Pendiente / para más adelante
 
 - Decidir si el dinero va directo a cada local o pasa por la plataforma (consultar con contador).
@@ -142,7 +151,7 @@ App web (PWA) para que el cliente de un bar, restaurante o discoteca pida su com
 1. ✅ Stack definido
 2. ✅ MVP definido
 3. ⏭️ **Diseñar la base de datos (tablas en Supabase)** ← siguiente paso
-4. Diseñar las pantallas (cliente, barra, admin)
+4. 🟡 Diseñar las pantallas: vista del cliente diseñada en Figma (archivo "Tap-order") e implementada en el frontend con datos de ejemplo (2026-12-16); faltan barra y admin
 5. 🟡 Montar el proyecto: Next.js, shadcn y Supabase ya instalados (2026-12-16); faltan login y multi-local
 6. Flujo principal: pedido → barra en tiempo real → recoger
 7. Prueba piloto en un local real (pago en barra)
