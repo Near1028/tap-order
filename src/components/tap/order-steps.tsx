@@ -1,95 +1,74 @@
-import { Check, Clock, Receipt, ShoppingBag } from "lucide-react";
+import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { formatTime } from "@/lib/format";
 import type { OrderStatus } from "@/lib/types";
 
-const steps = [
-  {
-    title: "Pedido recibido",
-    icon: Receipt,
-    hint: "Pagá en la barra para continuar.",
-  },
-  {
-    title: "En preparación",
-    icon: Clock,
-    hint: "Estamos preparando tu pedido.",
-  },
-  {
-    title: "Listo para recoger",
-    icon: ShoppingBag,
-    hint: "Te entregan el pedido en la barra.",
-  },
+const steps: { id: OrderStatus; title: string }[] = [
+  { id: "recibido", title: "Recibido" },
+  { id: "preparando", title: "Preparando" },
+  { id: "listo", title: "Listo" },
 ];
 
-const currentIndex: Record<OrderStatus, number> = {
-  por_pagar: 0,
-  preparando: 1,
-  listo: 2,
+/** Color de cada estado: recibido naranja, preparando rosa, listo morado. */
+export const statusColor: Record<OrderStatus, { text: string; bg: string; glow: string }> = {
+  recibido: { text: "text-naranja", bg: "bg-naranja", glow: "glow-text-naranja" },
+  preparando: { text: "text-rosa", bg: "bg-rosa", glow: "glow-text-rosa" },
+  listo: { text: "text-primary", bg: "bg-primary", glow: "glow-text-morado" },
 };
 
-/** Lista "Estado del pedido": pasos hechos (✓), actual (resaltado) y pendientes. */
-export function OrderSteps({ status }: { status: OrderStatus }) {
-  const current = currentIndex[status];
-  const isReady = status === "listo";
+/** Tarjeta "Estado del pedido": ✓ hecho, ● actual, ○ pendiente, con la hora. */
+export function OrderSteps({
+  status,
+  times,
+}: {
+  status: OrderStatus;
+  times: Record<OrderStatus, number | undefined>;
+}) {
+  const current = steps.findIndex((s) => s.id === status);
 
   return (
-    <section>
-      <h2 className="mb-2 text-sm font-semibold">Estado del pedido</h2>
-      <ol className="space-y-1">
-        {steps.map((step, index) => {
-          const done = index < current;
-          const active = index === current;
-          const Icon = step.icon;
+    <ol className="rounded-2xl border border-border bg-card px-4">
+      {steps.map((step, index) => {
+        const done = index < current;
+        const active = index === current;
+        const time = times[step.id];
 
-          return (
-            <li
-              key={step.title}
-              aria-current={active ? "step" : undefined}
+        return (
+          <li
+            key={step.id}
+            aria-current={active ? "step" : undefined}
+            className="flex h-12 items-center gap-4 border-b border-border last:border-b-0"
+          >
+            <span className="flex size-5 items-center justify-center">
+              {done ? (
+                <Check className="size-5 text-muted-foreground" />
+              ) : active ? (
+                <span className={cn("size-3.5 rounded-full", statusColor[step.id].bg)} />
+              ) : (
+                <span className="size-3.5 rounded-full border border-muted-foreground" />
+              )}
+            </span>
+            <span
               className={cn(
-                "flex items-center gap-3 rounded-lg px-2 py-2",
-                active && (isReady ? "bg-success-muted" : "bg-card")
+                "flex-1 text-[17px]",
+                active ? "font-semibold text-foreground" : "text-muted-foreground"
               )}
             >
+              {step.title}
+            </span>
+            {time !== undefined && (
               <span
                 className={cn(
-                  "flex size-6 shrink-0 items-center justify-center rounded-md",
-                  done && "bg-success-muted text-success",
-                  active && !isReady && "bg-secondary text-foreground",
-                  active && isReady && "text-success",
-                  !done && !active && "text-muted-foreground"
+                  "font-mono text-base tabular-nums",
+                  active ? "text-foreground" : "text-muted-foreground"
                 )}
               >
-                {done ? (
-                  <Check className="size-3.5" />
-                ) : (
-                  <Icon className="size-3.5" />
-                )}
+                {formatTime(time)}
               </span>
-              <div className="min-w-0">
-                <p
-                  className={cn(
-                    "text-xs",
-                    active ? "font-semibold text-foreground" : "",
-                    done && "text-foreground",
-                    !done && !active && "text-muted-foreground"
-                  )}
-                >
-                  {step.title}
-                </p>
-                {active && (
-                  <p
-                    className={cn(
-                      "text-[11px]",
-                      isReady ? "text-success/80" : "text-muted-foreground"
-                    )}
-                  >
-                    {step.hint}
-                  </p>
-                )}
-              </div>
-            </li>
-          );
-        })}
-      </ol>
-    </section>
+            )}
+          </li>
+        );
+      })}
+    </ol>
   );
 }

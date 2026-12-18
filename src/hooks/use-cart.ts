@@ -2,15 +2,19 @@
 
 import { useSyncExternalStore } from "react";
 import { createLocalStore } from "@/lib/local-store";
+import { describeOptions, lineIdFor, unitPrice } from "@/lib/pricing";
 import type { CartItem, Product } from "@/lib/types";
 
-// Un carrito por local: { "el-patio": [{ productId, quantity }] }
-const cartStore = createLocalStore<Record<string, CartItem[]>>(
-  "tap-order:cart",
+type VenueCart = { items: CartItem[]; note: string };
+
+// Un carrito por local, guardado en el celular (sobrevive a una recarga).
+// La "v2" evita leer carritos guardados con el formato anterior.
+const cartStore = createLocalStore<Record<string, VenueCart>>(
+  "tap-order:cart:v2",
   {}
 );
 
-const EMPTY: CartItem[] = [];
+const EMPTY: VenueCart = { items: [], note: "" };
 
 export function useCart(venueSlug: string) {
   const all = useSyncExternalStore(
@@ -18,42 +22,61 @@ export function useCart(venueSlug: string) {
     cartStore.getSnapshot,
     cartStore.getServerSnapshot
   );
-  const items = all[venueSlug] ?? EMPTY;
+  const cart = all[venueSlug] ?? EMPTY;
 
-  function setItems(fn: (prev: CartItem[]) => CartItem[]) {
+  function update(fn: (prev: VenueCart) => VenueCart) {
     cartStore.update((prev) => ({
       ...prev,
-      [venueSlug]: fn(prev[venueSlug] ?? []),
+      [venueSlug]: fn(prev[venueSlug] ?? EMPTY),
     }));
   }
 
   return {
-    items,
-    count: items.reduce((sum, i) => sum + i.quantity, 0),
+    items: cart.items,
+    note: cart.note,
+    count: cart.items.reduce((sum, i) => sum + i.quantity, 0),
 
-    add(productId: string) {
-      setItems((prev) => {
-        const found = prev.find((i) => i.productId === productId);
-        if (found) {
-          return prev.map((i) =>
-            i.productId === productId ? { ...i, quantity: i.quantity + 1 } : i
-          );
-        }
-        return [...prev, { productId, quantity: 1 }];
+    /** Agrega `quantity` unidades del producto con esas opciones. */
+    add(productId: string, optionIds: string[] = [], quantity = 1) {
+      const lineId = lineIdFor(productId, optionIds);
+      update((prev) => {
+        const found = prev.items.find((i) => i.lineId === lineId);
+        const items = found
+          ? prev.items.map((i) =>
+              i.lineId === lineId ? { ...i, quantity: i.quantity + quantity } : i
+            )
+          : [...prev.items, { lineId, productId, optionIds, quantity }];
+        return { ...prev, items };
       });
     },
 
-    /** Cantidad 0 = quitar del carrito. */
-    setQuantity(productId: string, quantity: number) {
-      setItems((prev) =>
-        quantity <= 0
-          ? prev.filter((i) => i.productId !== productId)
-          : prev.map((i) => (i.productId === productId ? { ...i, quantity } : i))
-      );
+    /** Cantidad 0 = quitar la línea del carrito. */
+    setQuantity(lineId: string, quantity: number) {
+      update((prev) => ({
+        ...prev,
+        items:
+          quantity <= 0
+            ? prev.items.filter((i) => i.lineId !== lineId)
+            : prev.items.map((i) =>
+                i.lineId === lineId ? { ...i, quantity } : i
+              ),
+      }));
+    },
+
+    /** Quita las líneas de los productos indicados (ej. alcohol para menores). */
+    removeProducts(productIds: string[]) {
+      update((prev) => ({
+        ...prev,
+        items: prev.items.filter((i) => !productIds.includes(i.productId)),
+      }));
+    },
+
+    setNote(note: string) {
+      update((prev) => ({ ...prev, note }));
     },
 
     clear() {
-      setItems(() => []);
+      update(() => EMPTY);
     },
   };
 }
@@ -62,8 +85,17 @@ export function useCart(venueSlug: string) {
 export function resolveCart(items: CartItem[], products: Product[]) {
   const lines = items.flatMap((item) => {
     const product = products.find((p) => p.id === item.productId);
-    return product ? [{ product, quantity: item.quantity }] : [];
+    if (!product) return [];
+    const price = unitPrice(product, item.optionIds);
+    return [
+      {
+        ...item,
+        product,
+        unitPrice: price,
+        detail: describeOptions(product, item.optionIds),
+      },
+    ];
   });
-  const total = lines.reduce((s, l) => s + l.product.price * l.quantity, 0);
+  const total = lines.reduce((s, l) => s + l.unitPrice * l.quantity, 0);
   return { lines, total };
 }

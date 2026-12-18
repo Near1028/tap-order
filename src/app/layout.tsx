@@ -1,21 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
+import { AgeGate } from "@/components/tap/age-gate";
 import "./globals.css";
 
-// Tipografía del diseño: Inter.
-const inter = Inter({
-  variable: "--font-inter",
+// Tipografías del diseño: Geist (textos) y Geist Mono (precios y números).
+const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
   title: "Traguix",
-  description: "Pedí desde tu celular y recogé en la barra.",
+  description: "Pide sin hacer fila en bares, restaurantes y discotecas.",
   applicationName: "Traguix",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#08060c",
+  themeColor: "#000000",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover", // usa toda la pantalla en iPhone (con safe-area)
@@ -23,9 +25,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // La clase "dark" activa la paleta oscura definida en globals.css.
-    <html lang="es" className={`${inter.variable} dark h-full antialiased`}>
-      <body className="min-h-full bg-background">{children}</body>
+    <html
+      lang="es-GT"
+      className={`${geist.variable} ${geistMono.variable} dark h-full antialiased`}
+    >
+      <body className="min-h-full bg-background">
+        {/* Pide confirmar la edad la primera vez, en cualquier página */}
+        <AgeGate>{children}</AgeGate>
+      </body>
     </html>
   );
 }

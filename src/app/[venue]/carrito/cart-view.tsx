@@ -1,18 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, CreditCard, Store } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { BottomAction, MobileShell } from "@/components/tap/mobile-shell";
-import { ProductThumb } from "@/components/tap/product-thumb";
-import { QuantityStepper } from "@/components/tap/quantity-stepper";
 import { LoginButton } from "@/components/tap/login-button";
-import { HeaderPill, ScreenHeader } from "@/components/tap/screen-header";
+import { BottomAction, MobileShell } from "@/components/tap/mobile-shell";
+import { PageHeader } from "@/components/tap/page-header";
+import { Price } from "@/components/tap/price";
+import { QuantityStepper } from "@/components/tap/quantity-stepper";
+import { TabBar } from "@/components/tap/tab-bar";
+import { canOrder, useAge } from "@/hooks/use-age";
 import { resolveCart, useCart } from "@/hooks/use-cart";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { createOrder, useOrder } from "@/hooks/use-order";
-import { formatGTQ, pluralize } from "@/lib/format";
+import { formatGTQ } from "@/lib/format";
 import type { Product, Venue } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -25,23 +28,37 @@ export function CartView({
 }) {
   const router = useRouter();
   const hydrated = useHydrated();
+  const { isMinor } = useAge();
   const cart = useCart(venue.slug);
   const { saveOrder } = useOrder(venue.slug);
   const { lines, total } = resolveCart(cart.items, products);
   const menuHref = `/${venue.slug}/menu`;
 
-  function confirmOrder() {
+  // Si la persona indicó ser menor, se quita del carrito todo lo que lleva alcohol.
+  const blockedIds = lines
+    .filter((l) => !canOrder(l.product, isMinor))
+    .map((l) => l.productId)
+    .join(",");
+  useEffect(() => {
+    if (blockedIds) cart.removeProducts(blockedIds.split(","));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blockedIds]);
+
+  function sendOrder() {
     // Por ahora el pedido se guarda en el celular. Con Supabase, aquí se
-    // insertará en la tabla de pedidos y la barra lo verá en tiempo real.
+    // insertará en la tabla de pedidos (y el total se recalculará en el
+    // servidor) para que la barra lo vea en tiempo real.
     saveOrder(
       createOrder(
         venue.slug,
         lines.map((l) => ({
           productId: l.product.id,
           name: l.product.name,
-          unitPrice: l.product.price,
+          detail: l.detail,
+          unitPrice: l.unitPrice,
           quantity: l.quantity,
-        }))
+        })),
+        cart.note
       )
     );
     cart.clear();
@@ -50,107 +67,91 @@ export function CartView({
 
   return (
     <MobileShell>
-      <ScreenHeader
-        title="Tu carrito"
+      <PageHeader
         backHref={menuHref}
-        right={
-          <>
-            <HeaderPill icon={Store} href={`/${venue.slug}`}>
-              {venue.name}
-            </HeaderPill>
-            <LoginButton />
-          </>
-        }
+        titleHref={`/${venue.slug}`}
+        title="Tu pedido"
+        subtitle={`${venue.name}, ${venue.pickupPoint}`}
+        right={<LoginButton />}
       />
 
       {!hydrated ? null : lines.length === 0 ? (
-        <main className="flex flex-1 flex-col items-center justify-center px-6 text-center">
-          <p className="text-lg font-semibold">Tu carrito está vacío</p>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Agregá productos desde el menú.
+        <main className="flex flex-1 flex-col items-center justify-center px-margen text-center">
+          <p className="text-xl font-semibold">Tu pedido está vacío</p>
+          <p className="mt-1 text-base text-muted-foreground">
+            Agrega algo desde el menú.
           </p>
           <Link
             href={menuHref}
-            className={cn(buttonVariants({ size: "xl" }), "mt-6 w-full")}
+            className={cn(
+              buttonVariants({ variant: "secondary", size: "xl" }),
+              "mt-8 w-full"
+            )}
           >
-            Ver menú
-            <ArrowRight />
+            Volver al menú
           </Link>
         </main>
       ) : (
         <>
-          <main className="px-4 pt-5">
-            <h1 className="text-[26px] font-extrabold tracking-tight">
-              Revisá tu pedido
-            </h1>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {pluralize(cart.count, "producto", "productos")} · Recogida en
-              barra
-            </p>
-
-            <ul className="mt-4 space-y-2.5">
-              {lines.map(({ product, quantity }) => (
+          <main className="px-margen pt-4">
+            <ul>
+              {lines.map((line) => (
                 <li
-                  key={product.id}
-                  className="rounded-2xl border border-border bg-card p-3"
+                  key={line.lineId}
+                  className="flex items-center gap-4 border-b border-border py-4"
                 >
-                  <div className="flex items-center gap-3">
-                    <ProductThumb
-                      imageUrl={product.imageUrl}
-                      icon={product.icon}
-                      name={product.name}
-                      size="sm"
-                    />
-                    <p className="flex-1 text-sm font-semibold">
-                      {product.name}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[17px] font-medium">
+                      {line.product.name}
                     </p>
-                    <p className="text-sm font-semibold text-primary tabular-nums">
-                      {formatGTQ(product.price * quantity)}
+                    <p className="truncate text-base text-muted-foreground">
+                      {line.detail}
                     </p>
+                    <Price cents={line.unitPrice * line.quantity} />
                   </div>
-                  <div className="mt-3 flex items-center justify-between">
-                    <p className="text-xs text-muted-foreground tabular-nums">
-                      {formatGTQ(product.price)} c/u
-                    </p>
-                    <QuantityStepper
-                      value={quantity}
-                      min={0}
-                      label={product.name}
-                      onChange={(q) => cart.setQuantity(product.id, q)}
-                    />
-                  </div>
+                  <QuantityStepper
+                    value={line.quantity}
+                    min={0}
+                    label={line.product.name}
+                    onChange={(q) => cart.setQuantity(line.lineId, q)}
+                  />
                 </li>
               ))}
             </ul>
 
+            <label className="mt-4 flex h-14 items-center gap-3 rounded-2xl border border-border bg-card px-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-naranja">
+              <Pencil className="size-6 shrink-0 text-muted-foreground" />
+              <span className="sr-only">Nota para la barra</span>
+              <input
+                value={cart.note}
+                onChange={(e) => cart.setNote(e.target.value)}
+                maxLength={140}
+                placeholder="Nota para la barra"
+                className="h-full min-w-0 flex-1 bg-transparent text-base outline-none"
+              />
+            </label>
+
             <div className="mt-5 flex items-center justify-between">
-              <p className="text-sm font-semibold">Total a pagar</p>
-              <p className="text-xl font-bold text-primary tabular-nums">
+              <div>
+                <p className="text-xl font-semibold">Total</p>
+                <p className="text-base text-muted-foreground">
+                  Lo pagas en la barra
+                </p>
+              </div>
+              <p className="font-mono text-[32px] font-bold text-primary tabular-nums">
                 {formatGTQ(total)}
               </p>
             </div>
-
-            <div className="mt-4 flex items-start gap-3 rounded-2xl border border-border bg-card p-4">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-secondary">
-                <CreditCard className="size-4" />
-              </span>
-              <div>
-                <p className="text-sm font-semibold">Pagá en la barra</p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  Te damos un número de pedido al confirmar.
-                </p>
-              </div>
-            </div>
           </main>
 
-          <BottomAction caption="No se hará ningún cobro en línea.">
-            <Button size="xl" className="w-full" onClick={confirmOrder}>
-              Confirmar pedido
-              <ArrowRight />
+          <BottomAction aboveTabBar>
+            <Button size="xl" className="w-full" onClick={sendOrder}>
+              Enviar pedido
             </Button>
           </BottomAction>
         </>
       )}
+      <TabBar active="escanear" />
     </MobileShell>
   );
 }

@@ -1,34 +1,26 @@
 import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { formatGTQ } from "@/lib/format";
 import type { Cents } from "@/lib/types";
 
-/** "Barra inferior del carrito" del UI Kit (ámbar o oscura). */
+/** Botón flotante "Ver pedido (2)  Q60" del menú. */
 export function CartBar({
   href,
   count,
   total,
-  variant = "primary",
 }: {
   href: string;
   count: number;
   total: Cents;
-  variant?: "primary" | "secondary";
 }) {
   return (
     <Link
       href={href}
-      className={cn(
-        "flex h-12 w-full items-center gap-2 rounded-xl px-4 text-[15px] font-semibold transition-colors",
-        variant === "primary"
-          ? "bg-primary text-primary-foreground hover:bg-primary/90"
-          : "border border-border bg-card text-foreground hover:bg-accent"
-      )}
+      className="flex h-14 w-full items-center gap-3 rounded-2xl bg-primary px-5 text-[17px] font-semibold text-primary-foreground shadow-glow-morado transition-colors hover:bg-primary/90"
     >
-      <ShoppingBag className="size-4" />
-      <span>Ver carrito · {count}</span>
-      <span className="ml-auto tabular-nums">{formatGTQ(total)}</span>
+      <ShoppingBag className="size-6" />
+      <span>Ver pedido ({count})</span>
+      <span className="ml-auto font-mono tabular-nums">{formatGTQ(total)}</span>
     </Link>
   );
 }

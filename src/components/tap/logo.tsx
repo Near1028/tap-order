@@ -1,24 +1,25 @@
-import Image from "next/image";
 import { cn } from "@/lib/utils";
-import logo from "../../../public/brand/traguix-logo.png";
 
 /**
- * Logo de Traguix (public/brand/traguix-logo.png, fondo transparente).
- * Se ajusta con la altura: className="h-8 w-auto".
+ * Logo de Traguix (SVG oficial de docs/diseno/logo, copiado a public/brand).
+ * - "una-linea": TRAGUIX en una línea.
+ * - "dos-lineas": TRA / GUIX.
+ * Se ajusta con la altura: className="h-8".
  */
 export function Logo({
+  variant = "una-linea",
   className,
-  priority,
 }: {
+  variant?: "una-linea" | "dos-lineas";
   className?: string;
-  priority?: boolean;
 }) {
+  const src =
+    variant === "dos-lineas"
+      ? "/brand/traguix-logo-dos-lineas.svg"
+      : "/brand/traguix-logo.svg";
   return (
-    <Image
-      src={logo}
-      alt="Traguix"
-      priority={priority}
-      className={cn("h-8 w-auto", className)}
-    />
+    // Un SVG local no necesita la optimización de next/image.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt="Traguix" className={cn("h-8 w-auto", className)} />
   );
 }

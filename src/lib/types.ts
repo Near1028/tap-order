@@ -2,19 +2,24 @@
 // Cuando se conecte Supabase, estos tipos se reemplazarán (o se derivarán)
 // de los generados con `supabase gen types`.
 
-/** Dinero siempre en centavos (entero). Q25.00 = 2500. */
+/** Dinero siempre en centavos (entero). Q25 = 2500. */
 export type Cents = number;
 
 export type VenueType = "bar" | "discoteca";
 
 export type Venue = {
   id: string;
-  slug: string; // aparece en la URL: /el-patio
+  slug: string; // aparece en la URL y en el QR: /el-patio/menu
   name: string;
   type: VenueType; // para filtrar la lista de locales
   kind: string; // texto que se muestra: "Bar & Cocina"
+  zone: string; // "Zona 4"
   address: string;
   isOpen: boolean;
+  closesAt: string; // "01:00"
+  pickupPoint: string; // dónde se recoge: "barra 1"
+  waitMinutes: number; // espera aproximada en barra
+  distanceMeters: number; // de ejemplo; luego vendrá de la ubicación
   /** Foto de portada opcional (ej. "/locales/el-patio.jpg" dentro de /public). */
   coverUrl?: string;
 };
@@ -24,8 +29,27 @@ export type Category = {
   name: string;
 };
 
-/** Ícono de respaldo mientras un producto no tenga foto. */
-export type ProductIcon = "beer" | "cocktail" | "shot" | "food";
+/** Ilustración que se muestra mientras un producto no tenga foto. */
+export type ProductIcon = "beer" | "cocktail" | "shot" | "food" | "soft";
+
+/** Una opción de un modificador: "Premium +Q15", "Pepino +Q5". */
+export type ModifierOption = {
+  id: string;
+  name: string;
+  price: Cents; // 0 = "Incluida"
+};
+
+/**
+ * Grupo de modificadores del producto.
+ * - single: se elige exactamente una (la primera viene elegida).
+ * - multiple: se eligen cero o varias.
+ */
+export type ModifierGroup = {
+  id: string;
+  name: string;
+  selection: "single" | "multiple";
+  options: ModifierOption[];
+};
 
 export type Product = {
   id: string;
@@ -35,29 +59,39 @@ export type Product = {
   description: string;
   price: Cents;
   available: boolean; // false = "Agotado"
+  alcohol: boolean; // los menores de edad no lo ven ni lo pueden pedir
+  modifiers?: ModifierGroup[];
   imageUrl?: string;
   icon: ProductIcon;
 };
 
+/** Una línea del carrito: el mismo producto con otras opciones es otra línea. */
 export type CartItem = {
+  lineId: string;
   productId: string;
+  optionIds: string[];
   quantity: number;
 };
 
-export type OrderStatus = "por_pagar" | "preparando" | "listo";
+export type OrderStatus = "recibido" | "preparando" | "listo";
 
 export type OrderLine = {
   productId: string;
   // El pedido guarda una copia del nombre y precio (regla 6 de la base de datos).
   name: string;
+  detail: string; // "Con pepino"
   unitPrice: Cents;
   quantity: number;
 };
 
 export type Order = {
-  code: string; // "A024"
+  code: string; // "A-047"
   venueSlug: string;
   lines: OrderLine[];
+  note: string;
   total: Cents;
   createdAt: number; // milisegundos (Date.now())
 };
+
+/** Respuesta de la pantalla de bienvenida. */
+export type AgeAnswer = "adult" | "minor";

@@ -5,11 +5,11 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Traguix",
     short_name: "Traguix",
-    description: "Pedí desde tu celular y recogé en la barra.",
+    description: "Pide sin hacer fila en bares, restaurantes y discotecas.",
     start_url: "/",
     display: "standalone",
-    background_color: "#08060c",
-    theme_color: "#08060c",
+    background_color: "#000000",
+    theme_color: "#000000",
     icons: [
       { src: "/brand/icon-192.png", sizes: "192x192", type: "image/png" },
       { src: "/brand/icon-512.png", sizes: "512x512", type: "image/png" },

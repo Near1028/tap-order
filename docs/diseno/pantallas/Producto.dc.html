@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Detalle del producto</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0;background:#000}
+a{color:#fff}a:hover{color:#fff}
+*{scrollbar-width:none}*::-webkit-scrollbar{display:none}
+input::placeholder{color:#8A8A8A;opacity:1}
+:focus-visible{outline:2px solid #FFAE1A;outline-offset:2px}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: #000000; color: #FFFFFF; font-family: Geist, system-ui, sans-serif; font-size: 16px; display: flex; flex-direction: column">
+<main style="flex: 1; min-height: 0; overflow-y: auto; box-sizing: border-box; padding: 56px 20px 24px; display: flex; flex-direction: column; gap: 20px"><div style="display: flex; align-items: center; gap: 4px"><a href="Menu.dc.html" aria-label="Volver" style="width: 48px; height: 48px; margin-left: -12px; display: flex; align-items: center; justify-content: center"><svg viewBox="0 0 24 24" aria-hidden="true" style="width: 24px; height: 24px; flex: none; display: block" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg></a><div style="flex: 1; min-width: 0"><h1 style="margin: 0; font-size: 20px; line-height: 24px; font-weight: 600; color: #FFFFFF; "></h1></div></div><div style="display: flex; flex-direction: column; gap: 12px; "><div style="display: flex; align-items: center; gap: 12px"><div style="flex: 1; min-width: 0"><h2 style="margin: 0; font-size: 40px; line-height: 48px; font-weight: 700; color: #FFFFFF; letter-spacing: -0.03em; line-height: 44px">Gin tonic</h2></div><div style="margin: 0; font-size: 28px; line-height: 36px; font-weight: 600; color: #A94DFF; font-family: 'Geist Mono', ui-monospace, monospace; white-space: nowrap; ">Q50</div></div><div style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 400; color: #8A8A8A; ">Ginebra, agua tónica y limón, con mucho hielo.</div></div><div style="display: flex; flex-direction: column; gap: 8px; "><h3 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; color: #FFFFFF; ">Ginebra</h3><sc-for list="{{bases}}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="width: 100%; min-height: 56px; padding: 0 16px; border-radius: 12px; border: 1px solid {{o.borde}}; background: #0D0D0D; color: #FFFFFF; font-size: 16px; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer"><span style="flex: 1">{{o.n}}</span><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 500; color: {{o.color}}">{{o.q}}</span></button></sc-for></div><div style="display: flex; flex-direction: column; gap: 8px; "><h3 style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; color: #FFFFFF; ">Extras</h3><sc-for list="{{extras}}" as="o" hint-placeholder-count="3"><button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="width: 100%; min-height: 56px; padding: 0 16px; border-radius: 12px; border: 1px solid {{o.borde}}; background: #0D0D0D; color: #FFFFFF; font-size: 16px; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer"><span style="flex: 1">{{o.n}}</span><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-weight: 500; color: {{o.color}}">{{o.q}}</span></button></sc-for></div><div style="display: flex; align-items: center; gap: 12px"><div style="flex: 1; min-width: 0"><div style="margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; color: #FFFFFF; ">Cantidad</div></div><div style="display: flex; align-items: center; border: 1px solid #1F1F1F; border-radius: 12px; background: #0D0D0D; flex: none"><button type="button" aria-label="Quitar uno" onClick="{{menos}}" style="width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg viewBox="0 0 24 24" aria-hidden="true" style="width: 24px; height: 24px; flex: none; display: block" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path></svg></button><span style="font-family: 'Geist Mono', ui-monospace, monospace; min-width: 24px; text-align: center; font-size: 18px; font-weight: 600">{{cant}}</span><button type="button" aria-label="Agregar uno" onClick="{{mas}}" style="width: 48px; height: 48px; padding: 0; border: 0; background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg viewBox="0 0 24 24" aria-hidden="true" style="width: 24px; height: 24px; flex: none; display: block" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path> <path d="M12 5v14"></path></svg></button></div></div></main>
+<div style="flex: none; padding: 12px 20px 36px"><a href="Carrito.dc.html" style="box-sizing: border-box; min-height: 56px; padding: 0 20px; border-radius: 16px; background: #A94DFF; box-shadow: 0 0 16px rgba(169,77,255,0.4); color: #000000; text-decoration: none; display: flex; align-items: center"><span style="flex: 1; font-size: 18px; font-weight: 600">Agregar al pedido</span><span style="font-family: 'Geist Mono', ui-monospace, monospace; font-size: 18px; font-weight: 600">{{total}}</span></a></div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { base: 0, ex: [1], n: 1 };
+renderVals() {
+const s = this.state, B = [['De la casa', 0], ['Premium', 15]], E = [['Romero', 3], ['Pepino', 5]];
+const look = (on, q) => ({ on, borde: on ? '#A94DFF' : '#1F1F1F', color: '#A94DFF', q: q ? '+Q' + q : 'Incluida' });
+const u = 50 + B[s.base][1] + s.ex.reduce((a, i) => a + E[i][1], 0);
+return { cant: s.n, total: 'Q' + u * s.n, menos: () => this.setState({ n: Math.max(1, s.n - 1) }), mas: () => this.setState({ n: s.n + 1 }),
+bases: B.map((b, i) => ({ n: b[0], ...look(s.base === i, b[1]), pick: () => this.setState({ base: i }) })),
+extras: E.map((e, i) => ({ n: e[0], ...look(s.ex.includes(i), e[1]), pick: () => this.setState({ ex: s.ex.includes(i) ? s.ex.filter((x) => x !== i) : [...s.ex, i] }) })) };
+}
+}
+</script>
+</body>
+</html>

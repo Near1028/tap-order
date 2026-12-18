@@ -1,0 +1,20 @@
+:root {
+  --fondo: #000000;
+  --superficie: #0D0D0D;
+  --borde: #1F1F1F;
+  --texto: #FFFFFF;
+  --texto-2: #8A8A8A;
+  --morado: #A94DFF;  /* acción principal, precios, elemento activo, "listo" */
+  --rosa: #FF2F6D;    /* "preparando", logros y alertas */
+  --naranja: #FFAE1A; /* información, "recibido", "abierto" */
+  --sobre-morado: #000000;
+  --glow-morado: 0 0 16px rgba(169, 77, 255, 0.4);
+  --glow-rosa: 0 0 16px rgba(255, 47, 109, 0.4);
+  --glow-naranja: 0 0 16px rgba(255, 174, 26, 0.4);
+  --margen: 20px;
+  --radio-s: 12px;
+  --radio: 16px;
+  --tabbar: 84px;
+  --fuente: 'Geist', system-ui, sans-serif;
+  --fuente-mono: 'Geist Mono', ui-monospace, monospace;
+}

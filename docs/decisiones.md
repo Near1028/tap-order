@@ -143,6 +143,21 @@ App web (PWA) para que el cliente de un bar, restaurante o discoteca pida su com
 - Página `/cuenta` (2026-12-17): iniciar sesión y crear cuenta del cliente, solo frontend (valida con zod + react-hook-form, no guarda nada). Se entra desde "Ingresar" en la lista de locales. Pedir sin cuenta sigue siendo posible. **Cambia el alcance:** las cuentas de cliente estaban fuera del MVP; el usuario dará más contexto de la idea antes de conectarlo a Supabase Auth.
 - Pendiente: el diseño no incluye nombre del cliente ni nota por producto (sí están en el MVP).
 
+## Diseño final (rama `rediseno-final`, 2026-12-17)
+
+Fuente: `docs/diseno/` (GUIA.md, capturas, tokens.css, logo). Se adaptó el proyecto existente, sin empezar de cero.
+
+- **Estilo:** tokens de `docs/diseno/tokens.css` dentro de `globals.css` (fondo negro, superficie `#0D0D0D`, morado `#A94DFF`, rosa `#FF2F6D`, naranja `#FFAE1A`, radios 12/16 px, brillo solo en botón principal, número de pedido, tab activo y Escanear). Geist + Geist Mono. Textos de 16 px mínimo, controles de 48 px, tratando de **tú**. Precios con formato `Q45`.
+- **Marca:** Traguix, con los SVG oficiales de `docs/diseno/logo/`.
+- **Flujo del piloto:** Bienvenida con edad → Inicio (lista de locales, solo cambió el estilo) → Lugar `/[venue]` → Escanear `/escanear` → Menú `/[venue]/menu` → Producto `/[venue]/menu/[producto]` → Carrito → Estado del pedido (`recibido` naranja, `preparando` rosa, `listo` morado).
+- **El QR lleva directo al menú** (`/[venue]/menu`). Escanear acepta la URL del QR o el código del local escrito a mano. Librería: `qr-scanner`. La cámara necesita HTTPS (o localhost).
+- **Modificadores incluidos** (antes estaban fuera del MVP): grupos de opción única ("Ginebra") y múltiple ("Extras") con precio; el carrito guarda producto + opciones elegidas, y una nota para la barra.
+- **Confirmación de edad:** quien indica ser menor no ve ni puede pedir productos con alcohol (`alcohol: true`) en ninguna pantalla. Hoy se guarda en el celular; **falta validarlo en el servidor**.
+- **Barra inferior:** Inicio, Lugares, Escanear, Logros, Perfil. Lugares, Logros y Perfil muestran "Próximamente" (necesitan cuentas).
+- Se mantiene el botón "Log in" en los encabezados (no está en el diseño; pedido antes por el usuario).
+- Se agregaron ilustraciones (íconos de línea) en las filas de productos y locales; la guía pide "sin imágenes", el usuario pidió incluirlas. Las fotos reales siguen pendientes.
+- Los precios y totales se muestran calculados en el cliente; **en la app real se recalculan en el servidor**.
+
 ## Pendiente / para más adelante
 
 - Decidir si el dinero va directo a cada local o pasa por la plataforma (consultar con contador).

@@ -4,182 +4,153 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Tokens del diseño final (docs/diseno/tokens.css).
+ * Son la única fuente de colores, radios, brillos y fuentes: no inventar otros.
+ */
+:root {
+  --fondo: #000000;
+  --superficie: #0d0d0d;
+  --borde: #1f1f1f;
+  --texto: #ffffff;
+  --texto-2: #8a8a8a;
+  --morado: #a94dff; /* acción principal, precios, elemento activo, "listo" */
+  --rosa: #ff2f6d; /* "preparando", logros y alertas */
+  --naranja: #ffae1a; /* información, "recibido", "abierto" */
+  --sobre-morado: #000000;
+  --glow-morado: 0 0 16px rgba(169, 77, 255, 0.4);
+  --glow-rosa: 0 0 16px rgba(255, 47, 109, 0.4);
+  --glow-naranja: 0 0 16px rgba(255, 174, 26, 0.4);
+  --margen: 20px;
+  --radio-s: 12px;
+  --radio: 16px;
+  --tabbar: 84px;
+  /* Alto real de la barra inferior: 84 px, o más si el iPhone tiene área segura */
+  --tabbar-total: calc(var(--tabbar) - 20px + max(env(safe-area-inset-bottom), 20px));
+
+  /* Nombres que usan Tailwind y shadcn, apuntando a los tokens */
+  --background: var(--fondo);
+  --foreground: var(--texto);
+  --card: var(--superficie);
+  --card-foreground: var(--texto);
+  --popover: var(--superficie);
+  --popover-foreground: var(--texto);
+  --primary: var(--morado);
+  --primary-foreground: var(--sobre-morado);
+  --secondary: var(--superficie);
+  --secondary-foreground: var(--texto);
+  --muted: var(--superficie);
+  --muted-foreground: var(--texto-2);
+  --accent: #161616; /* fondo al pasar el dedo/mouse sobre una superficie */
+  --accent-foreground: var(--texto);
+  --destructive: var(--rosa);
+  --border: var(--borde);
+  --input: var(--borde);
+  --ring: var(--naranja);
+  --radius: var(--radio);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
-  --font-mono: ui-monospace, monospace;
-  --font-heading: var(--font-inter);
-  /* Colores propios de Traguix (estados "Abierto" / "Listo" y degradado de marca) */
-  --color-success: var(--success);
-  --color-success-muted: var(--success-muted);
-  --color-brand-coral: var(--brand-coral);
-  --color-brand-amber: var(--brand-amber);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
-}
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-rosa: var(--rosa);
+  --color-naranja: var(--naranja);
 
-:root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+  /* Geist para textos; Geist Mono para precios, números y etiquetas */
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist);
 
-.dark {
-  /* Paleta de Traguix (tema oscuro, tomada del logo) */
-  --background: #08060c; /* mismo fondo del logo */
-  --foreground: #f5f3f8;
-  --card: #131019;
-  --card-foreground: #f5f3f8;
-  --popover: #131019;
-  --popover-foreground: #f5f3f8;
-  --primary: #9e52f6; /* morado Traguix: botones, precios, selección */
-  --primary-foreground: #ffffff;
-  --secondary: #1b1724;
-  --secondary-foreground: #f5f3f8;
-  --muted: #1b1724;
-  --muted-foreground: #958ea3;
-  --accent: #241e30;
-  --accent-foreground: #f5f3f8;
-  --destructive: oklch(0.704 0.191 22.216);
-  --success: #4ade80;
-  --success-muted: rgb(34 197 94 / 14%);
-  /* Degradado del triángulo de la "X" del logo */
-  --brand-coral: #eb4d69;
-  --brand-amber: #f19d45;
-  --border: rgb(255 255 255 / 8%);
-  --input: rgb(255 255 255 / 12%);
-  --ring: #9e52f6;
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.75rem;
-  --sidebar: #131019;
-  --sidebar-foreground: #f5f3f8;
-  --sidebar-primary: #9e52f6;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #241e30;
-  --sidebar-accent-foreground: #f5f3f8;
-  --sidebar-border: rgb(255 255 255 / 8%);
-  --sidebar-ring: #9e52f6;
+  --radius-sm: var(--radio-s);
+  --radius-md: var(--radio-s);
+  --radius-lg: var(--radio-s);
+  --radius-xl: var(--radio);
+  --radius-2xl: var(--radio);
+
+  /* Brillos: solo botón principal, número de pedido, tab activo y Escanear */
+  --shadow-glow-morado: var(--glow-morado);
+  --shadow-glow-rosa: var(--glow-rosa);
+  --shadow-glow-naranja: var(--glow-naranja);
+
+  --spacing-margen: var(--margen);
+  --spacing-tabbar: var(--tabbar-total);
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
+    @apply border-border;
   }
   html {
     @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-base text-foreground;
+  }
+  /* Íconos de Lucide con trazo 1.5 (regla del diseño) */
+  svg.lucide {
+    stroke-width: 1.5;
+  }
+  /* Foco visible en naranja, igual que en el prototipo */
+  :focus-visible {
+    outline: 2px solid var(--naranja);
+    outline-offset: 2px;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--texto-2);
+    opacity: 1;
   }
 }
+
 @layer utilities {
-  /* Fondos de marca (en vez de repetir degradados largos en cada archivo) */
-  .bg-brand-gradient {
-    background-image: linear-gradient(
-      135deg,
-      var(--brand-coral),
-      var(--brand-amber)
-    );
-  }
-  /* Miniatura de producto o bar: brillo morado */
-  .bg-thumb-purple {
-    background-image: radial-gradient(
-      circle at 30% 25%,
-      #4b2380 0%,
-      #1f1233 55%,
-      var(--card) 100%
-    );
-  }
-  /* Miniatura de discoteca: brillo coral */
-  .bg-thumb-coral {
-    background-image: radial-gradient(
-      circle at 30% 25%,
-      #6e2240 0%,
-      #2a0f1d 55%,
-      var(--card) 100%
-    );
-  }
-  /* Portada del local mientras no tenga foto */
-  .bg-hero-placeholder {
-    background-image:
-      radial-gradient(ellipse at 20% 10%, rgb(158 82 246 / 55%) 0%, transparent 38%),
-      radial-gradient(ellipse at 85% 25%, rgb(235 77 105 / 40%) 0%, transparent 40%),
-      radial-gradient(ellipse at 60% 55%, rgb(241 157 69 / 22%) 0%, transparent 45%),
-      linear-gradient(180deg, #1d0f33 0%, #0d0815 100%);
-  }
-  /* Oculta la barra de scroll en las filas horizontales (chips de categoría) */
+  /* Oculta la barra de scroll en filas horizontales (chips) */
   .no-scrollbar {
     scrollbar-width: none;
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+  /* Brillo del número de pedido, según el estado */
+  .glow-text-naranja {
+    text-shadow: var(--glow-naranja);
+  }
+  .glow-text-rosa {
+    text-shadow: var(--glow-rosa);
+  }
+  .glow-text-morado {
+    text-shadow: var(--glow-morado);
+  }
+  /* Espacio inferior para el área segura del iPhone */
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Quien pide menos movimiento en su celular no ve animaciones */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

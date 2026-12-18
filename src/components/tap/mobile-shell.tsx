@@ -14,7 +14,7 @@ export function MobileShell({
   return (
     <div
       className={cn(
-        "relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-background sm:border-x sm:border-border",
+        "relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-background",
         className
       )}
     >
@@ -24,24 +24,34 @@ export function MobileShell({
 }
 
 /**
- * Zona fija abajo de la pantalla (botón principal + texto de ayuda).
- * Deja espacio para la barra del iPhone (safe-area).
+ * Zona fija abajo (botón principal y texto de ayuda).
+ * Con `aboveTabBar` flota encima de la barra inferior (menú, carrito, pedido).
  */
 export function BottomAction({
   children,
   caption,
+  aboveTabBar,
 }: {
   children: React.ReactNode;
   caption?: string;
+  aboveTabBar?: boolean;
 }) {
   return (
     <>
-      {/* Espaciador para que el contenido no quede tapado por la barra fija */}
-      <div aria-hidden className={caption ? "h-32" : "h-24"} />
-      <div className="fixed inset-x-0 bottom-0 z-20 mx-auto w-full max-w-[430px] bg-gradient-to-t from-background via-background to-background/0 px-4 pt-6 pb-[max(env(safe-area-inset-bottom),1rem)]">
+      {/* Espaciador para que el contenido no quede tapado por la zona fija */}
+      <div
+        aria-hidden
+        className={cn("shrink-0", caption || aboveTabBar ? "h-32" : "h-24")}
+      />
+      <div
+        className={cn(
+          "fixed inset-x-0 z-30 mx-auto w-full max-w-[430px] bg-gradient-to-t from-background via-background/95 to-background/0 px-margen pt-6",
+          aboveTabBar ? "bottom-tabbar pb-10" : "bottom-0 pb-[max(env(safe-area-inset-bottom),1.25rem)]"
+        )}
+      >
         {children}
         {caption && (
-          <p className="mt-2.5 text-center text-xs text-muted-foreground">
+          <p className="mt-3 text-center text-base text-muted-foreground">
             {caption}
           </p>
         )}
