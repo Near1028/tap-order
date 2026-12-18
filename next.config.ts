@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  // Permite abrir el servidor de desarrollo desde el celular en la misma
+  // red WiFi (ej. http://192.168.1.12:3000). Solo afecta a `npm run dev`.
+  allowedDevOrigins: ["192.168.*.*", "10.*.*.*"],
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

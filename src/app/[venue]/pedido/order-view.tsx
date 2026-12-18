@@ -8,10 +8,11 @@ import { BottomAction, MobileShell } from "@/components/tap/mobile-shell";
 import { OrderSteps, statusColor } from "@/components/tap/order-steps";
 import { PageHeader } from "@/components/tap/page-header";
 import { Price } from "@/components/tap/price";
-import { TabBar } from "@/components/tap/tab-bar";
+import { TabBarSpacer } from "@/components/tap/tab-bar";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useOrder, useSimulatedStatus } from "@/hooks/use-order";
 import { capitalize, pluralize } from "@/lib/format";
+import { BACK } from "@/lib/nav";
 import type { OrderStatus, Venue } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +23,10 @@ export function OrderView({ venue }: { venue: Venue }) {
   const { status, times } = useSimulatedStatus(order);
   const menuHref = `/${venue.slug}/menu`;
 
-  const copy: Record<OrderStatus, { label: string; title: string; text: string }> = {
+  const copy: Record<
+    OrderStatus,
+    { label: string; title: string; text: string }
+  > = {
     recibido: {
       label: "Recibido",
       title: "Paga en la barra",
@@ -43,7 +47,11 @@ export function OrderView({ venue }: { venue: Venue }) {
   // Vibra cuando el pedido pasa a "listo" mientras la persona mira la pantalla.
   const previous = useRef<OrderStatus | null>(null);
   useEffect(() => {
-    if (previous.current && previous.current !== "listo" && status === "listo") {
+    if (
+      previous.current &&
+      previous.current !== "listo" &&
+      status === "listo"
+    ) {
       navigator.vibrate?.([200, 100, 200]);
     }
     previous.current = status;
@@ -71,15 +79,16 @@ export function OrderView({ venue }: { venue: Venue }) {
           </p>
           <Link
             href={menuHref}
+            transitionTypes={BACK}
             className={cn(
               buttonVariants({ variant: "secondary", size: "xl" }),
-              "mt-8 w-full"
+              "mt-8 w-full",
             )}
           >
             Ver el menú
           </Link>
         </main>
-        <TabBar active="inicio" />
+        <TabBarSpacer />
       </MobileShell>
     );
   }
@@ -89,7 +98,7 @@ export function OrderView({ venue }: { venue: Venue }) {
 
   function finish(href: string) {
     clearOrder();
-    router.push(href);
+    router.push(href, { transitionTypes: BACK });
   }
 
   return (
@@ -100,7 +109,7 @@ export function OrderView({ venue }: { venue: Venue }) {
         <p
           className={cn(
             "font-mono text-base tracking-[0.15em] uppercase",
-            color.text
+            color.text,
           )}
         >
           {copy[status].label}
@@ -110,13 +119,15 @@ export function OrderView({ venue }: { venue: Venue }) {
           className={cn(
             "mt-1 font-mono text-[80px] leading-none font-bold tracking-tight tabular-nums",
             color.text,
-            color.glow
+            color.glow,
           )}
         >
           {order.code}
         </p>
         <h1 className="mt-6 text-2xl font-semibold">{copy[status].title}</h1>
-        <p className="mt-1 text-base text-muted-foreground">{copy[status].text}</p>
+        <p className="mt-1 text-base text-muted-foreground">
+          {copy[status].text}
+        </p>
 
         <div className="mt-6 text-left">
           <OrderSteps status={status} times={times} />
@@ -124,7 +135,9 @@ export function OrderView({ venue }: { venue: Venue }) {
 
         <div className="mt-4 flex items-center justify-between rounded-2xl border border-border bg-card p-4 text-left">
           <div>
-            <p className="text-base">{pluralize(items, "producto", "productos")}</p>
+            <p className="text-base">
+              {pluralize(items, "producto", "productos")}
+            </p>
             <p className="text-base text-muted-foreground">
               {status === "recibido" ? "Pendiente de pago" : "Pagado"}
             </p>
@@ -147,9 +160,10 @@ export function OrderView({ venue }: { venue: Venue }) {
         {status === "preparando" && (
           <Link
             href={menuHref}
+            transitionTypes={BACK}
             className={cn(
               buttonVariants({ variant: "secondary", size: "xl" }),
-              "w-full"
+              "w-full",
             )}
           >
             Pedir algo más
@@ -161,7 +175,7 @@ export function OrderView({ venue }: { venue: Venue }) {
           </Button>
         )}
       </BottomAction>
-      <TabBar active="inicio" />
+      <TabBarSpacer />
     </MobileShell>
   );
 }

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { buttonVariants } from "@/components/ui/button";
 import { MobileShell } from "@/components/tap/mobile-shell";
+import { BACK } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
 export default function VenueNotFound() {
@@ -12,6 +13,7 @@ export default function VenueNotFound() {
       </p>
       <Link
         href="/"
+        transitionTypes={BACK}
         className={cn(buttonVariants({ size: "xl" }), "mt-8 w-full")}
       >
         Ver todos los locales

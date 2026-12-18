@@ -158,6 +158,21 @@ Fuente: `docs/diseno/` (GUIA.md, capturas, tokens.css, logo). Se adaptó el proy
 - Se agregaron ilustraciones (íconos de línea) en las filas de productos y locales; la guía pide "sin imágenes", el usuario pidió incluirlas. Las fotos reales siguen pendientes.
 - Los precios y totales se muestran calculados en el cliente; **en la app real se recalculan en el servidor**.
 
+## Entrar al menú sin escanear (2026-12-17)
+
+- El QR ya no es obligatorio: desde Inicio se **busca** el lugar (por nombre, tipo o zona, sin importar tildes), se abre su detalle y se toca **"Ver el menú"**. "Escanear" sigue como segunda opción.
+- Cada local tiene un **menú de ejemplo propio** según su tipo (`menu` en `mock-data.ts`): bar & cocina, discoteca (con botellas y rondas), rooftop (vinos y para compartir), cervecería (artesanales con tamaño media pinta / pinta) y mezcalería.
+- Un local **cerrado** muestra su menú, pero no deja pedir (sin "+", producto con "Cerrado ahora").
+- Pendiente de decidir: ¿se permite pedir sin estar en el local? Hoy nada lo impide (el QR no se valida). Opciones: pedir solo tras escanear, o confirmar "Ya estoy en el local" antes de enviar.
+
+## Estilo vidrio y transiciones (2026-12-18)
+
+- **Barra inferior flotante de vidrio** (estilo iOS): cápsula translúcida con desenfoque, separada del borde. Vive en el layout raíz (`TabBar` en `layout.tsx`), así no se recrea al navegar y la píldora morada se desliza a la pestaña activa. Se oculta en Producto y Cuenta. Reemplaza el punto de 4 px del diseño original; las etiquetas bajan a 13 px para caber en la cápsula.
+- **Transiciones entre páginas** con `<ViewTransition>` de React 19.3: avanzar desliza a la izquierda, regresar a la derecha, cambiar de pestaña hace fundido. El nombre del lugar y del producto "viajan" entre pantallas. Tipos en `src/lib/nav.ts` (`FORWARD`, `BACK`, `TAB`). El botón atrás del navegador no anima (limitación de React/Next).
+- **Encabezados de vidrio**: fijos arriba, se vuelven translúcidos al hacer scroll; en Lugar y Producto aparece un título pequeño al centro.
+- Tokens nuevos de vidrio en `globals.css` (`--vidrio`, `--vidrio-barra`, `--vidrio-borde`, `--desenfoque`...). Sin soporte de desenfoque o con "reducir transparencia", se usa fondo sólido. Con "reducir movimiento", no hay animaciones.
+- Nota técnica: un contenedor con `view-transition-name` impide que el desenfoque vea la página de atrás; por eso el nombre va en la cápsula, no en `<nav>`.
+
 ## Pendiente / para más adelante
 
 - Decidir si el dinero va directo a cada local o pasa por la plataforma (consultar con contador).

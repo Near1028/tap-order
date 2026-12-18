@@ -7,7 +7,8 @@ import type QrScannerType from "qr-scanner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MobileShell } from "@/components/tap/mobile-shell";
-import { TabBar } from "@/components/tap/tab-bar";
+import { TabBarSpacer } from "@/components/tap/tab-bar";
+import { FORWARD } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
 type VenueRef = { slug: string; name: string };
@@ -47,7 +48,7 @@ export function Scanner({ venues }: { venues: VenueRef[] }) {
 
   function goToMenu(slug: string) {
     scannerRef.current?.stop();
-    router.push(`/${slug}/menu`);
+    router.push(`/${slug}/menu`, { transitionTypes: FORWARD });
   }
 
   // Enciende la cámara al entrar y la apaga al salir.
@@ -77,7 +78,7 @@ export function Scanner({ venues }: { venues: VenueRef[] }) {
           returnDetailedScanResult: true,
           preferredCamera: "environment",
           maxScansPerSecond: 5,
-        }
+        },
       );
       scannerRef.current = scanner;
 
@@ -154,7 +155,7 @@ export function Scanner({ venues }: { venues: VenueRef[] }) {
             aria-hidden
             className={cn(
               "absolute inset-x-5 top-1/2 h-0.5 bg-primary",
-              status.kind === "scanning" && "animate-pulse"
+              status.kind === "scanning" && "animate-pulse",
             )}
           />
         </div>
@@ -227,7 +228,7 @@ export function Scanner({ venues }: { venues: VenueRef[] }) {
           </div>
         )}
       </main>
-      <TabBar active="escanear" />
+      <TabBarSpacer />
     </MobileShell>
   );
 }

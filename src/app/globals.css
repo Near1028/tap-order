@@ -25,8 +25,20 @@
   --radio-s: 12px;
   --radio: 16px;
   --tabbar: 84px;
-  /* Alto real de la barra inferior: 84 px, o más si el iPhone tiene área segura */
-  --tabbar-total: calc(var(--tabbar) - 20px + max(env(safe-area-inset-bottom), 20px));
+
+  /* Vidrio (estilo iOS): barras y cápsulas translúcidas con desenfoque */
+  --vidrio: rgb(22 22 22 / 0.6);
+  --vidrio-barra: rgb(0 0 0 / 0.55);
+  --vidrio-borde: rgb(255 255 255 / 0.1);
+  --vidrio-brillo: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --desenfoque: blur(24px) saturate(180%);
+  --sombra-flotante: 0 12px 32px rgb(0 0 0 / 0.55);
+
+  /* Barra inferior flotante: cápsula de 64 px separada del borde */
+  --tabbar-capsula: 64px;
+  --tabbar-abajo: max(env(safe-area-inset-bottom), 16px);
+  /* Espacio total que ocupa abajo (para que el contenido no quede tapado) */
+  --tabbar-total: calc(var(--tabbar-capsula) + var(--tabbar-abajo));
 
   /* Nombres que usan Tailwind y shadcn, apuntando a los tokens */
   --background: var(--fondo);
@@ -137,9 +149,108 @@
   .glow-text-morado {
     text-shadow: var(--glow-morado);
   }
+  /* Vidrio de las barras (encabezado al hacer scroll) */
+  .glass-bar {
+    background-color: var(--vidrio-barra);
+    -webkit-backdrop-filter: var(--desenfoque);
+    backdrop-filter: var(--desenfoque);
+  }
+  /* Vidrio de las piezas flotantes (barra inferior) */
+  .glass-pill {
+    background-color: var(--vidrio);
+    -webkit-backdrop-filter: var(--desenfoque);
+    backdrop-filter: var(--desenfoque);
+    border: 1px solid var(--vidrio-borde);
+    box-shadow: var(--vidrio-brillo), var(--sombra-flotante);
+  }
+  /* Sin soporte de desenfoque, o si la persona pidió menos transparencia:
+     fondo sólido para que todo se lea bien */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass-bar,
+    .glass-pill {
+      background-color: var(--superficie);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass-bar,
+    .glass-pill {
+      background-color: var(--superficie);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
   /* Espacio inferior para el área segura del iPhone */
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/*
+ * TRANSICIONES ENTRE PÁGINAS (React <ViewTransition>, ver page-transition.tsx)
+ * - nav-forward: la página nueva entra desde la derecha (avanzar).
+ * - nav-back: la página nueva entra desde la izquierda (regresar).
+ * - nav-tab: fundido suave al cambiar de pestaña.
+ */
+::view-transition {
+  pointer-events: none; /* los toques durante la animación no se pierden */
+}
+::view-transition-old(.nav-forward) {
+  --slide-offset: -60px;
+  animation:
+    150ms ease-in both fade reverse,
+    400ms cubic-bezier(0.32, 0.72, 0, 1) both slide reverse;
+}
+::view-transition-new(.nav-forward) {
+  --slide-offset: 60px;
+  animation:
+    210ms ease-out 120ms both fade,
+    400ms cubic-bezier(0.32, 0.72, 0, 1) both slide;
+}
+::view-transition-old(.nav-back) {
+  --slide-offset: 60px;
+  animation:
+    150ms ease-in both fade reverse,
+    400ms cubic-bezier(0.32, 0.72, 0, 1) both slide reverse;
+}
+::view-transition-new(.nav-back) {
+  --slide-offset: -60px;
+  animation:
+    210ms ease-out 120ms both fade,
+    400ms cubic-bezier(0.32, 0.72, 0, 1) both slide;
+}
+::view-transition-old(.nav-tab) {
+  animation: 150ms ease-in both fade reverse;
+}
+::view-transition-new(.nav-tab) {
+  animation: 220ms ease-out both fade;
+}
+/* Textos que "viajan" entre pantallas (nombre del lugar, del producto) */
+::view-transition-group(.morph) {
+  animation-duration: 400ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+/* La barra inferior no se mueve con la página: queda fija encima */
+::view-transition-group(tab-bar) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(tab-bar) {
+  display: none;
+}
+::view-transition-new(tab-bar) {
+  animation: none;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slide {
+  from {
+    translate: var(--slide-offset);
+  }
+  to {
+    translate: 0;
   }
 }
 
@@ -152,5 +263,11 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }

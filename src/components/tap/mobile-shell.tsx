@@ -1,8 +1,10 @@
 import { cn } from "@/lib/utils";
+import { PageTransition } from "./page-transition";
 
 /**
  * Contenedor de cada pantalla: ancho de celular (máx. 430px) centrado.
  * En computadora se ve como una columna de teléfono al centro.
+ * Incluye la animación de entrada y salida de la página.
  */
 export function MobileShell({
   children,
@@ -12,14 +14,16 @@ export function MobileShell({
   className?: string;
 }) {
   return (
-    <div
-      className={cn(
-        "relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-background",
-        className
-      )}
-    >
-      {children}
-    </div>
+    <PageTransition>
+      <div
+        className={cn(
+          "relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col bg-background",
+          className,
+        )}
+      >
+        {children}
+      </div>
+    </PageTransition>
   );
 }
 
@@ -46,7 +50,9 @@ export function BottomAction({
       <div
         className={cn(
           "fixed inset-x-0 z-30 mx-auto w-full max-w-[430px] bg-gradient-to-t from-background via-background/95 to-background/0 px-margen pt-6",
-          aboveTabBar ? "bottom-tabbar pb-10" : "bottom-0 pb-[max(env(safe-area-inset-bottom),1.25rem)]"
+          aboveTabBar
+            ? "bottom-tabbar pb-8"
+            : "bottom-0 pb-[max(env(safe-area-inset-bottom),1.25rem)]",
         )}
       >
         {children}

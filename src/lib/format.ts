@@ -6,9 +6,10 @@ export function formatGTQ(cents: Cents): string {
   return `Q${Number.isInteger(q) ? q : q.toFixed(2)}`;
 }
 
-/** Precio de un modificador: 0 -> "Incluida", 1500 -> "+Q15" */
+/** Precio de un modificador: 0 -> "Incluida", 1500 -> "+Q15", -2000 -> "−Q20" */
 export function formatExtra(cents: Cents): string {
-  return cents === 0 ? "Incluida" : `+${formatGTQ(cents)}`;
+  if (cents === 0) return "Incluida";
+  return cents > 0 ? `+${formatGTQ(cents)}` : `−${formatGTQ(-cents)}`;
 }
 
 /** 350 -> "350 m" · 1200 -> "1.2 km" · 38000 -> "38 km" */

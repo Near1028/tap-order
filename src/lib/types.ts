@@ -7,11 +7,16 @@ export type Cents = number;
 
 export type VenueType = "bar" | "discoteca";
 
+/** Menú de ejemplo que usa cada local (ver mock-data.ts). */
+export type MenuId =
+  "patio" | "discoteca" | "terraza" | "cerveceria" | "mezcaleria";
+
 export type Venue = {
   id: string;
   slug: string; // aparece en la URL y en el QR: /el-patio/menu
   name: string;
   type: VenueType; // para filtrar la lista de locales
+  menu: MenuId;
   kind: string; // texto que se muestra: "Bar & Cocina"
   zone: string; // "Zona 4"
   address: string;
@@ -30,7 +35,8 @@ export type Category = {
 };
 
 /** Ilustración que se muestra mientras un producto no tenga foto. */
-export type ProductIcon = "beer" | "cocktail" | "shot" | "food" | "soft";
+export type ProductIcon =
+  "beer" | "cocktail" | "shot" | "wine" | "food" | "soft";
 
 /** Una opción de un modificador: "Premium +Q15", "Pepino +Q5". */
 export type ModifierOption = {

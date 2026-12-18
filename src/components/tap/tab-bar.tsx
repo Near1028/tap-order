@@ -1,5 +1,9 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { House, MapPin, ScanQrCode, Trophy, User } from "lucide-react";
+import { TAB } from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
 export type Tab = "inicio" | "lugares" | "escanear" | "logros" | "perfil";
@@ -18,20 +22,62 @@ const tabs: {
 ];
 
 /**
- * Barra inferior: Inicio, Lugares, Escanear, Logros, Perfil.
- * El tab activo va en morado con un punto de 4 px debajo.
- * Escanear es un círculo de 56 px que sobresale.
- * No se usa en Bienvenida ni en Producto.
+ * Qué pestaña está activa según la dirección, o null si la barra se oculta
+ * (detalle del producto y cuenta).
  */
-export function TabBar({ active }: { active?: Tab }) {
+function activeTab(pathname: string): Tab | null {
+  const [first, second, third] = pathname.split("/").filter(Boolean);
+  if (!first) return "inicio";
+  if (first === "cuenta") return null;
+  if (["lugares", "escanear", "logros", "perfil"].includes(first)) {
+    return first as Tab;
+  }
+  // Rutas de un local: /[venue], /[venue]/menu, /[venue]/menu/[producto]...
+  if (second === "menu" && third) return null; // detalle del producto
+  if (second === "menu" || second === "carrito") return "escanear";
+  return "inicio";
+}
+
+/**
+ * Barra inferior flotante de vidrio (estilo iOS).
+ * Vive en el layout raíz, así que NO se vuelve a crear al cambiar de página:
+ * la píldora morada se desliza hasta la pestaña nueva.
+ */
+export function TabBar() {
+  const pathname = usePathname();
+  const active = activeTab(pathname);
+  const hidden = active === null;
+  const index = Math.max(
+    0,
+    tabs.findIndex((t) => t.id === active),
+  );
+
   return (
-    <>
-      <div aria-hidden className="h-tabbar shrink-0" />
-      <nav
-        aria-label="Navegación principal"
-        className="fixed inset-x-0 bottom-0 z-40 mx-auto h-tabbar w-full max-w-[430px] border-t border-border bg-background pb-[max(env(safe-area-inset-bottom),20px)]"
+    <nav
+      aria-label="Navegación principal"
+      aria-hidden={hidden}
+      inert={hidden}
+      className={cn(
+        "fixed inset-x-0 bottom-(--tabbar-abajo) z-40 mx-auto w-full max-w-[430px] px-3 transition-[translate,opacity] duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]",
+        hidden && "pointer-events-none translate-y-[150%] opacity-0",
+      )}
+    >
+      {/* El nombre de transición va en la cápsula (no en <nav>): si estuviera
+          en un contenedor, el desenfoque no vería la página de atrás. */}
+      <div
+        style={{ viewTransitionName: "tab-bar" }}
+        className="glass-pill relative h-(--tabbar-capsula) rounded-full"
       >
-        <ul className="grid h-full grid-cols-5">
+        {/* Píldora que marca la pestaña activa y se desliza entre pestañas */}
+        <span
+          aria-hidden
+          className="absolute inset-y-1.5 left-1.5 w-[calc((100%-0.75rem)/5)] transition-transform duration-500 ease-[cubic-bezier(0.32,0.72,0,1)]"
+          style={{ transform: `translateX(${index * 100}%)` }}
+        >
+          <span className="block size-full rounded-full bg-primary/15" />
+        </span>
+
+        <ul className="relative grid h-full grid-cols-5 px-1.5">
           {tabs.map(({ id, label, href, icon: Icon }) => {
             const isActive = id === active;
             const isScan = id === "escanear";
@@ -39,35 +85,41 @@ export function TabBar({ active }: { active?: Tab }) {
               <li key={id} className="flex">
                 <Link
                   href={href}
+                  transitionTypes={TAB}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "relative flex flex-1 flex-col items-center justify-end gap-1 pb-1 text-[15px]",
+                    "relative flex flex-1 flex-col items-center justify-end gap-0.5 pb-2 text-[13px] transition-colors duration-300",
                     isActive
                       ? "font-semibold text-primary"
-                      : "text-muted-foreground hover:text-foreground"
+                      : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {isScan ? (
-                    <span className="absolute -top-6 flex size-14 items-center justify-center rounded-full border-2 border-primary bg-background text-primary shadow-glow-morado">
+                    <span
+                      className={cn(
+                        "absolute -top-5 flex size-14 items-center justify-center rounded-full border-2 border-primary bg-background text-primary transition-shadow duration-300",
+                        "shadow-glow-morado",
+                      )}
+                    >
                       <Icon className="size-6" />
                     </span>
                   ) : (
                     <Icon className="size-6" />
                   )}
                   <span>{label}</span>
-                  <span
-                    aria-hidden
-                    className={cn(
-                      "size-1 rounded-full",
-                      isActive ? "bg-primary" : "bg-transparent"
-                    )}
-                  />
                 </Link>
               </li>
             );
           })}
         </ul>
-      </nav>
-    </>
+      </div>
+    </nav>
+  );
+}
+
+/** Espacio al final de la página para que la barra no tape el contenido. */
+export function TabBarSpacer() {
+  return (
+    <div aria-hidden className="h-[calc(var(--tabbar-total)+1rem)] shrink-0" />
   );
 }

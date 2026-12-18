@@ -11,7 +11,7 @@ type VenueCart = { items: CartItem[]; note: string };
 // La "v2" evita leer carritos guardados con el formato anterior.
 const cartStore = createLocalStore<Record<string, VenueCart>>(
   "tap-order:cart:v2",
-  {}
+  {},
 );
 
 const EMPTY: VenueCart = { items: [], note: "" };
@@ -20,7 +20,7 @@ export function useCart(venueSlug: string) {
   const all = useSyncExternalStore(
     cartStore.subscribe,
     cartStore.getSnapshot,
-    cartStore.getServerSnapshot
+    cartStore.getServerSnapshot,
   );
   const cart = all[venueSlug] ?? EMPTY;
 
@@ -43,7 +43,9 @@ export function useCart(venueSlug: string) {
         const found = prev.items.find((i) => i.lineId === lineId);
         const items = found
           ? prev.items.map((i) =>
-              i.lineId === lineId ? { ...i, quantity: i.quantity + quantity } : i
+              i.lineId === lineId
+                ? { ...i, quantity: i.quantity + quantity }
+                : i,
             )
           : [...prev.items, { lineId, productId, optionIds, quantity }];
         return { ...prev, items };
@@ -58,9 +60,36 @@ export function useCart(venueSlug: string) {
           quantity <= 0
             ? prev.items.filter((i) => i.lineId !== lineId)
             : prev.items.map((i) =>
-                i.lineId === lineId ? { ...i, quantity } : i
+                i.lineId === lineId ? { ...i, quantity } : i,
               ),
       }));
+    },
+
+    /** Unidades de un producto en el carrito, sumando todas sus opciones. */
+    quantityOf(productId: string) {
+      return cart.items
+        .filter((i) => i.productId === productId)
+        .reduce((sum, i) => sum + i.quantity, 0);
+    },
+
+    /**
+     * Quita una unidad del producto (botón "−" del menú). Si el producto está
+     * con distintas opciones, la quita de la última línea agregada.
+     */
+    removeOne(productId: string) {
+      update((prev) => {
+        const last = prev.items.findLast((i) => i.productId === productId);
+        if (!last) return prev;
+        const items =
+          last.quantity <= 1
+            ? prev.items.filter((i) => i.lineId !== last.lineId)
+            : prev.items.map((i) =>
+                i.lineId === last.lineId
+                  ? { ...i, quantity: i.quantity - 1 }
+                  : i,
+              );
+        return { ...prev, items };
+      });
     },
 
     /** Quita las líneas de los productos indicados (ej. alcohol para menores). */

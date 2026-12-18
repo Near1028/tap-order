@@ -1,15 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { Clock, Footprints, PackageCheck, ScanQrCode } from "lucide-react";
+import {
+  ChevronRight,
+  Clock,
+  Footprints,
+  PackageCheck,
+  ScanQrCode,
+} from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import { LoginButton } from "@/components/tap/login-button";
 import { BottomAction, MobileShell } from "@/components/tap/mobile-shell";
 import { PageHeader } from "@/components/tap/page-header";
+import { Morph } from "@/components/tap/page-transition";
 import { Price } from "@/components/tap/price";
-import { TabBar } from "@/components/tap/tab-bar";
+import { TabBarSpacer } from "@/components/tap/tab-bar";
 import { canOrder, useAge } from "@/hooks/use-age";
 import { formatDistance } from "@/lib/format";
+import { FORWARD } from "@/lib/nav";
 import type { Product, Venue } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -24,19 +32,37 @@ export function VenueDetail({
   const shown = popular.filter((p) => canOrder(p, isMinor)).slice(0, 2);
 
   const facts = [
-    { icon: Clock, label: venue.isOpen ? "Cierra hoy" : "Abre hoy", value: venue.closesAt },
-    { icon: Footprints, label: "A pie", value: formatDistance(venue.distanceMeters) },
-    { icon: PackageCheck, label: "Espera en barra", value: `${venue.waitMinutes} min` },
+    {
+      icon: Clock,
+      label: venue.isOpen ? "Cierra hoy" : "Ahora",
+      value: venue.isOpen ? venue.closesAt : "Cerrado",
+    },
+    {
+      icon: Footprints,
+      label: "A pie",
+      value: formatDistance(venue.distanceMeters),
+    },
+    {
+      icon: PackageCheck,
+      label: "Espera en barra",
+      value: `${venue.waitMinutes} min`,
+    },
   ];
 
   return (
     <MobileShell>
-      <PageHeader backHref="/" right={<LoginButton />} />
+      <PageHeader
+        backHref="/"
+        compactTitle={venue.name}
+        right={<LoginButton />}
+      />
 
       <main className="px-margen pt-2">
-        <h1 className="text-[40px] leading-tight font-bold tracking-tight">
-          {venue.name}
-        </h1>
+        <Morph name={`venue-${venue.slug}`}>
+          <h1 className="text-[40px] leading-tight font-bold tracking-tight">
+            {venue.name}
+          </h1>
+        </Morph>
         <p className="mt-1 text-base">
           <span className="text-muted-foreground">
             {venue.kind}, {venue.zone}
@@ -44,7 +70,7 @@ export function VenueDetail({
           <span
             className={cn(
               "ml-3 font-medium",
-              venue.isOpen ? "text-naranja" : "text-muted-foreground"
+              venue.isOpen ? "text-naranja" : "text-muted-foreground",
             )}
           >
             {venue.isOpen ? "Abierto" : "Cerrado"}
@@ -71,10 +97,19 @@ export function VenueDetail({
               {shown.map((p) => (
                 <li
                   key={p.id}
-                  className="flex h-14 items-center justify-between border-b border-border last:border-b-0"
+                  className="border-b border-border last:border-b-0"
                 >
-                  <span className="text-[17px]">{p.name}</span>
-                  <Price cents={p.price} />
+                  <Link
+                    href={`/${venue.slug}/menu/${p.id}`}
+                    transitionTypes={FORWARD}
+                    className="flex h-14 items-center gap-3 transition-opacity hover:opacity-80"
+                  >
+                    <span className="flex-1 truncate text-[17px]">
+                      {p.name}
+                    </span>
+                    <Price cents={p.price} />
+                    <ChevronRight className="size-5 text-muted-foreground" />
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -82,16 +117,27 @@ export function VenueDetail({
         )}
       </main>
 
+      {/* Se puede entrar al menú escaneando el QR o directamente */}
       <BottomAction aboveTabBar>
-        <Link
-          href="/escanear"
-          className={cn(buttonVariants({ size: "xl" }), "w-full")}
-        >
-          <ScanQrCode />
-          Escanear para pedir
-        </Link>
+        <div className="grid grid-cols-2 gap-3">
+          <Link
+            href="/escanear"
+            transitionTypes={FORWARD}
+            className={cn(buttonVariants({ variant: "secondary", size: "xl" }))}
+          >
+            <ScanQrCode />
+            Escanear
+          </Link>
+          <Link
+            href={`/${venue.slug}/menu`}
+            transitionTypes={FORWARD}
+            className={cn(buttonVariants({ size: "xl" }))}
+          >
+            Ver el menú
+          </Link>
+        </div>
       </BottomAction>
-      <TabBar active="inicio" />
+      <TabBarSpacer />
     </MobileShell>
   );
 }

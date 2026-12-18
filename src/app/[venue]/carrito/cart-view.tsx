@@ -10,12 +10,13 @@ import { BottomAction, MobileShell } from "@/components/tap/mobile-shell";
 import { PageHeader } from "@/components/tap/page-header";
 import { Price } from "@/components/tap/price";
 import { QuantityStepper } from "@/components/tap/quantity-stepper";
-import { TabBar } from "@/components/tap/tab-bar";
+import { TabBarSpacer } from "@/components/tap/tab-bar";
 import { canOrder, useAge } from "@/hooks/use-age";
 import { resolveCart, useCart } from "@/hooks/use-cart";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { createOrder, useOrder } from "@/hooks/use-order";
 import { formatGTQ } from "@/lib/format";
+import { BACK, FORWARD } from "@/lib/nav";
 import type { Product, Venue } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -58,11 +59,11 @@ export function CartView({
           unitPrice: l.unitPrice,
           quantity: l.quantity,
         })),
-        cart.note
-      )
+        cart.note,
+      ),
     );
     cart.clear();
-    router.push(`/${venue.slug}/pedido`);
+    router.push(`/${venue.slug}/pedido`, { transitionTypes: FORWARD });
   }
 
   return (
@@ -83,9 +84,10 @@ export function CartView({
           </p>
           <Link
             href={menuHref}
+            transitionTypes={BACK}
             className={cn(
               buttonVariants({ variant: "secondary", size: "xl" }),
-              "mt-8 w-full"
+              "mt-8 w-full",
             )}
           >
             Volver al menú
@@ -151,7 +153,7 @@ export function CartView({
           </BottomAction>
         </>
       )}
-      <TabBar active="escanear" />
+      <TabBarSpacer />
     </MobileShell>
   );
 }

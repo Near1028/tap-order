@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { AgeGate } from "@/components/tap/age-gate";
+import { TabBar } from "@/components/tap/tab-bar";
 import "./globals.css";
 
 // Tipografías del diseño: Geist (textos) y Geist Mono (precios y números).
@@ -31,7 +32,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="min-h-full bg-background">
         {/* Pide confirmar la edad la primera vez, en cualquier página */}
-        <AgeGate>{children}</AgeGate>
+        <AgeGate>
+          {children}
+          {/* Barra inferior: vive aquí para no recrearse al cambiar de página */}
+          <TabBar />
+        </AgeGate>
       </body>
     </html>
   );

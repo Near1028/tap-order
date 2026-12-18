@@ -1,4 +1,11 @@
-import { Beer, CupSoda, GlassWater, Martini, UtensilsCrossed } from "lucide-react";
+import {
+  Beer,
+  CupSoda,
+  GlassWater,
+  Martini,
+  UtensilsCrossed,
+  Wine,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ProductIcon } from "@/lib/types";
 
@@ -6,6 +13,7 @@ const icons = {
   beer: Beer,
   cocktail: Martini,
   shot: GlassWater,
+  wine: Wine,
   food: UtensilsCrossed,
   soft: CupSoda,
 } satisfies Record<ProductIcon, unknown>;
@@ -34,7 +42,7 @@ export function ProductThumb({
       className={cn(
         "relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-card",
         dimmed && "opacity-40",
-        className
+        className,
       )}
     >
       {imageUrl ? (

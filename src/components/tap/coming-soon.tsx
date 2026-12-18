@@ -1,19 +1,17 @@
 import { MobileShell } from "./mobile-shell";
 import { LargeTitle } from "./page-header";
-import { TabBar, type Tab } from "./tab-bar";
+import { TabBarSpacer } from "./tab-bar";
 
 /**
  * Pantalla "Próximamente" para las secciones que necesitan cuentas
  * (Lugares, Logros, Perfil) y todavía no se construyen.
  */
 export function ComingSoon({
-  tab,
   title,
   icon: Icon,
   description,
   children,
 }: {
-  tab: Tab;
   title: string;
   icon: React.ComponentType<{ className?: string }>;
   description: string;
@@ -36,7 +34,7 @@ export function ComingSoon({
           {children}
         </div>
       </main>
-      <TabBar active={tab} />
+      <TabBarSpacer />
     </MobileShell>
   );
 }
