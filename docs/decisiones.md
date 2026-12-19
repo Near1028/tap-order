@@ -1,6 +1,6 @@
 # Tap Order — Decisiones del proyecto
 
-Última actualización: 2026-12-16
+Última actualización: 2026-12-19
 
 ## Qué es
 
@@ -153,7 +153,7 @@ Fuente: `docs/diseno/` (GUIA.md, capturas, tokens.css, logo). Se adaptó el proy
 - **El QR lleva directo al menú** (`/[venue]/menu`). Escanear acepta la URL del QR o el código del local escrito a mano. Librería: `qr-scanner`. La cámara necesita HTTPS (o localhost).
 - **Modificadores incluidos** (antes estaban fuera del MVP): grupos de opción única ("Ginebra") y múltiple ("Extras") con precio; el carrito guarda producto + opciones elegidas, y una nota para la barra.
 - **Confirmación de edad:** quien indica ser menor no ve ni puede pedir productos con alcohol (`alcohol: true`) en ninguna pantalla. Hoy se guarda en el celular; **falta validarlo en el servidor**.
-- **Barra inferior:** Inicio, Lugares, Escanear, Logros, Perfil. Lugares, Logros y Perfil muestran "Próximamente" (necesitan cuentas).
+- **Barra inferior:** Inicio, Lugares, Escanear, Logros, Perfil. Lugares y Perfil muestran "Próximamente" (necesitan cuentas); Logros ya funciona con datos en el celular (ver "Logros: sellos por bebida").
 - Se mantiene el botón "Log in" en los encabezados (no está en el diseño; pedido antes por el usuario).
 - Se agregaron ilustraciones (íconos de línea) en las filas de productos y locales; la guía pide "sin imágenes", el usuario pidió incluirlas. Las fotos reales siguen pendientes.
 - Los precios y totales se muestran calculados en el cliente; **en la app real se recalculan en el servidor**.
@@ -172,6 +172,16 @@ Fuente: `docs/diseno/` (GUIA.md, capturas, tokens.css, logo). Se adaptó el proy
 - **Encabezados de vidrio**: fijos arriba, se vuelven translúcidos al hacer scroll; en Lugar y Producto aparece un título pequeño al centro.
 - Tokens nuevos de vidrio en `globals.css` (`--vidrio`, `--vidrio-barra`, `--vidrio-borde`, `--desenfoque`...). Sin soporte de desenfoque o con "reducir transparencia", se usa fondo sólido. Con "reducir movimiento", no hay animaciones.
 - Nota técnica: un contenedor con `view-transition-name` impide que el desenfoque vea la página de atrás; por eso el nombre va en la cápsula, no en `<nav>`.
+
+## Logros: sellos por bebida (2026-12-19)
+
+- **Un álbum por lugar:** cada bebida del menú tiene su propio sello (forma y color). La primera vez da el sello; repetirla suma a la cantidad (`×4`) y al récord total.
+- **Cuándo se gana:** al tocar "Ya lo recogí". Los pedidos cancelados no cuentan. Se cuentan las unidades pedidas.
+- **No dan sello ni suman:** la comida y lo que es para varias personas (`shared: true`: botellas, cubetazo, ronda de shots).
+- **Comparar:** muestra qué ha tomado cada quien y su total, pero **ordena por sellos distintos, no por cantidad**. Se mantiene la regla de la guía ("no crees logros por cantidad de alcohol"): no hay premios por cantidad, y el agua y lo demás sin alcohol también dan sello.
+- **Menores:** no ven sellos, totales ni comparaciones de bebidas con alcohol.
+- **Hoy es solo frontend:** los sellos viven en `localStorage` y las personas para comparar son inventadas (`getFriends` en `mock-data.ts`).
+- **Falta (Supabase):** cuentas; dar los sellos en el servidor cuando la barra marque "entregado"; amigos con aceptación de ambos, para que nadie vea el récord de un desconocido.
 
 ## Pendiente / para más adelante
 

@@ -11,12 +11,13 @@ import { Price } from "@/components/tap/price";
 import { TabBarSpacer } from "@/components/tap/tab-bar";
 import { useHydrated } from "@/hooks/use-hydrated";
 import { useOrder, useSimulatedStatus } from "@/hooks/use-order";
+import { collectStamps } from "@/hooks/use-stamps";
 import { capitalize, pluralize } from "@/lib/format";
-import { BACK } from "@/lib/nav";
-import type { OrderStatus, Venue } from "@/lib/types";
+import { BACK, FORWARD } from "@/lib/nav";
+import type { Album, OrderStatus, Venue } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export function OrderView({ venue }: { venue: Venue }) {
+export function OrderView({ venue, album }: { venue: Venue; album: Album }) {
   const router = useRouter();
   const hydrated = useHydrated();
   const { order, clearOrder } = useOrder(venue.slug);
@@ -101,6 +102,21 @@ export function OrderView({ venue }: { venue: Venue }) {
     router.push(href, { transitionTypes: BACK });
   }
 
+  // Al recoger el pedido, sus bebidas dan sellos (solo si no se canceló).
+  function pickUp() {
+    if (!order) return;
+    const result = collectStamps(album, order.lines);
+    if (result === "none") return finish("/");
+    clearOrder();
+    // `replace`: al volver atrás no se regresa a un pedido ya cerrado.
+    router.replace(
+      result === "new" ? "/logros/nuevo" : `/logros/${venue.slug}`,
+      {
+        transitionTypes: FORWARD,
+      },
+    );
+  }
+
   return (
     <MobileShell>
       {header}
@@ -170,7 +186,7 @@ export function OrderView({ venue }: { venue: Venue }) {
           </Link>
         )}
         {status === "listo" && (
-          <Button size="xl" className="w-full" onClick={() => finish("/")}>
+          <Button size="xl" className="w-full" onClick={pickUp}>
             Ya lo recogí
           </Button>
         )}

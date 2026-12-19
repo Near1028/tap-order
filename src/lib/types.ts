@@ -66,6 +66,8 @@ export type Product = {
   price: Cents;
   available: boolean; // false = "Agotado"
   alcohol: boolean; // los menores de edad no lo ven ni lo pueden pedir
+  /** Para varias personas (botella, cubetazo): no da sello ni suma al récord. */
+  shared?: boolean;
   modifiers?: ModifierGroup[];
   imageUrl?: string;
   icon: ProductIcon;
@@ -101,3 +103,19 @@ export type Order = {
 
 /** Respuesta de la pantalla de bienvenida. */
 export type AgeAnswer = "adult" | "minor";
+
+/** Una bebida del álbum de sellos de un local. */
+export type AlbumDrink = Pick<Product, "id" | "name" | "icon" | "alcohol">;
+
+/** Álbum de un local: un sello distinto por cada bebida de su menú. */
+export type Album = {
+  slug: string;
+  name: string;
+  kind: string;
+  drinks: AlbumDrink[];
+};
+
+/** Bebidas recogidas: local -> bebida -> cantidad. Con 1 o más hay sello. */
+export type StampCounts = Record<string, Record<string, number>>;
+
+export type Friend = { id: string; name: string; stamps: StampCounts };

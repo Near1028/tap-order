@@ -4,7 +4,7 @@ import { TabBarSpacer } from "./tab-bar";
 
 /**
  * Pantalla "Próximamente" para las secciones que necesitan cuentas
- * (Lugares, Logros, Perfil) y todavía no se construyen.
+ * (Lugares, Perfil) y todavía no se construyen.
  */
 export function ComingSoon({
   title,

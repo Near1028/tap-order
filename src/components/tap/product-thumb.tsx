@@ -9,7 +9,7 @@ import {
 import { cn } from "@/lib/utils";
 import type { ProductIcon } from "@/lib/types";
 
-const icons = {
+export const productIcons = {
   beer: Beer,
   cocktail: Martini,
   shot: GlassWater,
@@ -35,7 +35,7 @@ export function ProductThumb({
   dimmed?: boolean;
   className?: string;
 }) {
-  const Icon = typeof icon === "string" ? icons[icon] : icon;
+  const Icon = typeof icon === "string" ? productIcons[icon] : icon;
 
   return (
     <div

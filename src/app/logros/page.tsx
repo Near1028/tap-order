@@ -1,12 +1,10 @@
-import { Trophy } from "lucide-react";
-import { ComingSoon } from "@/components/tap/coming-soon";
+import type { Metadata } from "next";
+import { getAlbums, getFriends } from "@/lib/mock-data";
+import { AchievementsView } from "./achievements-view";
 
+export const metadata: Metadata = { title: "Logros · Traguix" };
+
+// 13 · Logros: álbum de sellos por lugar, récord y comparación con amigos.
 export default function LogrosPage() {
-  return (
-    <ComingSoon
-      title="Logros"
-      icon={Trophy}
-      description="Gana logros por conocer lugares nuevos, tomar agua y acompañar con comida."
-    />
-  );
+  return <AchievementsView albums={getAlbums()} friends={getFriends()} />;
 }

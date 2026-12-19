@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { MobileShell } from "@/components/tap/mobile-shell";
-import { getVenue } from "@/lib/mock-data";
+import { getAlbum, getVenue } from "@/lib/mock-data";
 import { OrderView } from "./order-view";
 
 // 04 · Pago en barra  →  05 · Pedido listo (misma página, cambia según el estado).
@@ -22,7 +22,8 @@ async function OrderContent({
 }) {
   const { venue: slug } = await params;
   const venue = getVenue(slug);
-  if (!venue) notFound();
+  const album = getAlbum(slug);
+  if (!venue || !album) notFound();
 
-  return <OrderView venue={venue} />;
+  return <OrderView venue={venue} album={album} />;
 }

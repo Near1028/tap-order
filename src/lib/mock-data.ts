@@ -4,7 +4,9 @@
 // que cambiar porque solo llaman a getVenue / getVenues / getMenu.
 
 import type {
+  Album,
   Category,
+  Friend,
   MenuId,
   ModifierGroup,
   Product,
@@ -413,6 +415,7 @@ const menus: Record<
         120,
         "shot",
         {
+          shared: true,
           modifiers: [
             single("ronda-licor", "Licor", [
               ["ronda-tequila", "Tequila", 0],
@@ -436,6 +439,7 @@ const menus: Record<
         "6 cervezas Gallo en hielo.",
         160,
         "beer",
+        { shared: true },
       ),
       item(
         "botella-ron",
@@ -444,6 +448,7 @@ const menus: Record<
         "750 ml, con 4 refrescos y hielo.",
         650,
         "wine",
+        { shared: true },
       ),
       item(
         "botella-vodka",
@@ -452,7 +457,7 @@ const menus: Record<
         "750 ml, con 4 bebidas energéticas.",
         750,
         "wine",
-        { available: false },
+        { shared: true, available: false },
       ),
       item(
         "energizante",
@@ -536,6 +541,7 @@ const menus: Record<
         "750 ml, tinto de la casa.",
         260,
         "wine",
+        { shared: true },
       ),
       item(
         "tabla-quesos",
@@ -785,4 +791,58 @@ export function getMenu(venueId: string): {
 export function getProductIds(venueSlug: string): string[] {
   const venue = getVenue(venueSlug);
   return venue ? getMenu(venue.id).products.map((p) => p.id) : [];
+}
+
+// ---------------------------------------------------------------------------
+// LOGROS: sellos por bebida
+
+/** Álbum de sellos: las bebidas individuales del menú de un local. */
+export function getAlbum(slug: string): Album | undefined {
+  const venue = getVenue(slug);
+  if (!venue) return undefined;
+  return {
+    slug: venue.slug,
+    name: venue.name,
+    kind: venue.kind,
+    drinks: getMenu(venue.id)
+      .products.filter((p) => p.icon !== "food" && !p.shared)
+      .map(({ id, name, icon, alcohol }) => ({ id, name, icon, alcohol })),
+  };
+}
+
+export function getAlbums(): Album[] {
+  return venues.flatMap((v) => getAlbum(v.slug) ?? []);
+}
+
+// Personas inventadas para probar la comparación. Con cuentas reales, serán
+// los amigos que la persona acepte (nadie ve el récord de un desconocido).
+const friends: Friend[] = [
+  {
+    id: "andrea",
+    name: "Andrea",
+    stamps: {
+      "el-patio": { "mojito-maracuya": 2, "gin-tonic": 1, limonada: 3 },
+      "la-terraza": { spritz: 1, mocktail: 2 },
+    },
+  },
+  {
+    id: "diego",
+    name: "Diego",
+    stamps: {
+      "el-patio": { "gallo-355": 6, "agua-pura": 2 },
+      "cerveceria-la-esquina": { ipa: 3, stout: 1 },
+    },
+  },
+  {
+    id: "sofia",
+    name: "Sofía",
+    stamps: {
+      "mezcaleria-luna": { paloma: 1, jamaica: 2 },
+      "neon-club": { margarita: 1 },
+    },
+  },
+];
+
+export function getFriends(): Friend[] {
+  return friends;
 }

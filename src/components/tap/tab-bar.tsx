@@ -29,6 +29,7 @@ function activeTab(pathname: string): Tab | null {
   const [first, second, third] = pathname.split("/").filter(Boolean);
   if (!first) return "inicio";
   if (first === "cuenta") return null;
+  if (first === "logros" && second === "nuevo") return null; // sello nuevo
   if (["lugares", "escanear", "logros", "perfil"].includes(first)) {
     return first as Tab;
   }
